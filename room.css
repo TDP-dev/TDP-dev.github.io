@@ -286,7 +286,6 @@ html[data-project] .ceiling { opacity: 0.45; }
   transform-style: preserve-3d;
   transform: translate3d(var(--bx), var(--by), var(--bz));
   pointer-events: none;
-  transition: opacity 0.9s ease;
 }
 .cube {
   position: absolute;
@@ -307,6 +306,7 @@ html[data-project] .ceiling { opacity: 0.45; }
   border: 3px solid rgba(169, 203, 255, 0.9);
   background: rgba(47, 107, 255, 0.16);
   box-shadow: inset 0 0 26px rgba(47, 107, 255, 0.55);
+  transition: opacity 0.9s ease;
 }
 .cube i:nth-child(1) { transform: translateZ(36px); }
 .cube i:nth-child(2) { transform: rotateY(180deg) translateZ(36px); }
@@ -320,8 +320,10 @@ html[data-wall="n"] .dc-wall:not(.dc-n) > *,
 html[data-wall="e"] .dc-wall:not(.dc-e) > *,
 html[data-wall="s"] .dc-wall:not(.dc-s) > *,
 html[data-wall="w"] .dc-wall:not(.dc-w) > * { opacity: 0.3; }
-html[data-project] .dc > *,
-html[data-project] .beacon { opacity: 0.22; }
+html[data-project] .dc > * { opacity: 0.22; }
+/* Fade each face of the cube, not the cube itself. Putting opacity on a 3D element
+   makes the browser flatten it, which is what made the cubes look squished. */
+html[data-project] .cube i { opacity: 0.22; }
 html[data-zone="projects"] .lane[data-zone="projects"],
 html[data-zone="side"] .lane[data-zone="side"],
 html[data-zone="experience"] .lane[data-zone="experience"],
