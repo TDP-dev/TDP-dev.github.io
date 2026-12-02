@@ -20,6 +20,10 @@
   var room = $('#room');
   var world = $('#world');
   var tiltEl = $('#tilt');
+  // the Home monitor has its own copy of the tilt and camera layers (see room.css)
+  var monTilt = $('#monTilt');
+  var monWorld = $('#monWorld');
+  var monitor = $('#monitor');
   var perspNow = 800;
   var backBtn = $('#backBtn');
   var navLinks = $all('.site-nav a');
@@ -108,20 +112,59 @@
     return Math.round(0.6 * Math.max(window.innerWidth, window.innerHeight * 1.1));
   }
 
+  // the room and the Home monitor always get the same tilt so they move together
+  function setTilt(value) {
+    tiltEl.style.transform = value;
+    if (monTilt) { monTilt.style.transform = value; }
+  }
+
   function moveCamera(cam, instant) {
     var p = perspective();
     // take the short way around, otherwise it spins 270 degrees sometimes
     var turn = ((cam.yaw - yawNow) % 360 + 540) % 360 - 180;
     yawNow += turn;
     room.style.setProperty('--persp', p + 'px');
-    if (p !== perspNow) { perspNow = p; tiltEl.style.transform = ''; }
-    if (instant) { world.classList.add('no-glide'); }
-    world.style.transform = 'translateZ(' + p + 'px) rotateY(' + yawNow + 'deg) translate3d(' +
+    root.style.setProperty('--persp', p + 'px');
+    if (p !== perspNow) { perspNow = p; setTilt(''); }
+    var layers = monWorld ? [world, monWorld] : [world];
+    var move = 'translateZ(' + p + 'px) rotateY(' + yawNow + 'deg) translate3d(' +
       (-cam.x) + 'px, ' + (-cam.y) + 'px, ' + (-cam.z) + 'px)';
+    layers.forEach(function (layer) {
+      if (instant) { layer.classList.add('no-glide'); }
+      layer.style.transform = move;
+    });
     if (instant) {
       void world.offsetWidth;
-      world.classList.remove('no-glide');
+      layers.forEach(function (layer) { layer.classList.remove('no-glide'); });
     }
+  }
+
+  /* Work out where the Home monitor hangs and how far the nav circles move up under it.
+     The monitor is placed exactly as far from the Home camera as the perspective distance,
+     which means it shows at its real size (1 unit = 1 pixel) and the text stays sharp. */
+  function placeHome() {
+    var screen = $('#home .hero-grid');
+    var nav = $('.site-nav');
+    if (!monitor || !screen || !nav) { return; }
+    var height = window.innerHeight;
+    var navStyle = window.getComputedStyle(nav);
+    var navBottom = parseFloat(navStyle.bottom) || 126;
+    var navScale = 1;
+    try { navScale = new DOMMatrixReadOnly(navStyle.transform).a || 1; } catch (e) { navScale = 1; }
+    var navHalf = 108 * navScale;                 // middle of the Home circle to the edge of the cluster
+    var cardHeight = screen.offsetHeight;
+    var gap = 38;                                // a bit extra because the mouse tilt moves the monitor
+    var topBar = isNarrow() ? 60 : 64;
+    var needed = cardHeight + gap + 2 * navHalf;
+    var space = height - topBar - 14;
+    // if the monitor and the circles both fit, center them together under the top bar
+    var cardTop = needed <= space ? topBar + (space - needed) / 2 : Math.max(isNarrow() ? 56 : 10, (height - needed) / 2);
+    var navCenter = cardTop + cardHeight + gap + navHalf;
+    var lift = Math.max(0, (height - navBottom) - navCenter);
+    root.style.setProperty('--nav-lift', Math.round(lift) + 'px');
+    // ceiling hinge is at y = -440, and y = 0 is the middle of the screen
+    monitor.style.setProperty('--pole', Math.max(24, Math.round(cardTop - height / 2 + 440)) + 'px');
+    monitor.style.setProperty('--mon-z', (560 - perspective()) + 'px');
   }
 
   /* About, Skills and Contact panels go right under the wall title. If the screen is too
@@ -182,6 +225,7 @@
 
     var cam = cameraFor(zone, project);
     placeCenterPanel(zone, cam);
+    placeHome();
     moveCamera(cam, options.instant);
 
     if (options.focus) {
@@ -218,7 +262,7 @@
     if (flyIn) {
       if (current.project !== project) { go('home', project); }
       root.classList.add('is-entering');
-      tiltEl.style.transform = '';
+      setTilt('');
       moveCamera(closeUpFor(project));
     }
     window.setTimeout(function () { root.classList.add('is-leaving'); }, flyIn ? 780 : 0);
@@ -306,7 +350,7 @@
       window.requestAnimationFrame(function () {
         tiltQueued = false;
         // set it directly on the element instead of through a CSS variable, less work for the browser
-        tiltEl.style.transform = 'translateZ(' + perspNow + 'px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) translateZ(' + (-perspNow) + 'px)';
+        setTilt('translateZ(' + perspNow + 'px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) translateZ(' + (-perspNow) + 'px)');
       });
     });
   }
@@ -315,8 +359,13 @@
     if (!isRoom()) { return; }
     var cam = cameraFor(current.zone, current.project);
     placeCenterPanel(current.zone, cam);
+    placeHome();
     moveCamera(cam, true);
   });
+  // the monitor's height changes once the web fonts load, so measure again then
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { if (isRoom()) { placeHome(); } });
+  }
 
   /* ---------- Room details ----------
      The decorations get built here so index.html isn't full of empty divs.
@@ -435,7 +484,7 @@
       if (!start) { start = now; }
       frames += 1;
       if (now - start < 3000) { window.requestAnimationFrame(tick); return; }
-      if (frames / ((now - start) / 1000) < 40) { root.classList.add('lite'); tiltEl.style.transform = ''; }
+      if (frames / ((now - start) / 1000) < 40) { root.classList.add('lite'); setTilt(''); }
     }
     window.setTimeout(function () { window.requestAnimationFrame(tick); }, 1500);
   }

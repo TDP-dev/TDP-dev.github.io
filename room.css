@@ -527,7 +527,12 @@ html.room-on .site-nav {
   margin: 0;
   overflow: visible;
   pointer-events: none;
+  transition: translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* At Home the circles move up to sit just under the monitor. Everywhere else they drop back down
+   out of the way. script.js works out --nav-lift from the screen size. */
+html.room-on[data-zone="home"] .site-nav,
+html.room-on:not([data-zone]) .site-nav { translate: 0 calc(var(--nav-lift, 0px) * -1); }
 html.room-on .site-nav a {
   position: absolute;
   left: 0;
@@ -734,27 +739,106 @@ html.room-on .section-title { font-size: 1.9rem; margin-bottom: 20px; }
 html.room-on .section-title::after { transform: none; }
 html.room-on .reveal { opacity: 1; transform: none; }
 
-/* Home card */
+/* Home screen: a monitor that swings down from the ceiling.
+   It sits in its own copy of the room's 3D setup (same perspective, same mouse tilt, same
+   camera move) stacked on top of the room. So it moves like it's part of the room, but it
+   can never cut through a wall or the ceiling, which is the thing that made Chrome glitch before. */
 html.room-on .hero {
-  left: 50%;
-  top: calc(50% - 104px);
-  width: min(640px, calc(100% - 32px));
+  inset: 0;
+  width: auto;
   padding: 0;
-  overflow: visible;
+  overflow: hidden;
+  border: 0;
+  background: none;
   text-align: center;
-  border: 1px solid rgba(125, 184, 255, 0.3);
-  border-radius: 26px;
-  background: rgba(4, 10, 24, 0.66);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 30px 100px -30px rgba(47, 107, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  transform: translate(-50%, -50%) scale(0.95);
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+  transform: none;
+  transition: none;
+  perspective: var(--persp, 800px);
 }
-html.room-on .hero.is-open,
-html.room-on:not([data-zone]) .hero { transform: translate(-50%, -50%); transition-delay: 0.1s, 0.1s, 0s; }
 html.room-on .hero::before,
 html.room-on .hero::after { display: none; }
-html.room-on .hero-grid { width: auto; gap: 18px; padding: 34px 30px 26px; justify-items: center; }
+html.room-on .mon-tilt,
+html.room-on .mon-world {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+html.room-on .mon-tilt {
+  left: 50%;
+  top: 50%;
+  transform: translateZ(var(--persp, 800px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(calc(var(--persp, 800px) * -1));
+  transition: transform 0.7s ease-out;
+}
+html.room-on .mon-world { left: 0; top: 0; transition: transform 1.3s cubic-bezier(0.6, 0.05, 0.2, 1); }
+html.room-on .mon-world.no-glide { transition: none; }
+html.room-on.is-entering .mon-world { transition: transform 1.2s cubic-bezier(0.45, 0, 0.7, 0.5); }
+
+/* The monitor is one flat piece: the arm (padding at the top) and the screen under it.
+   Its top edge is the hinge on the ceiling (y = -440). Folded up it lies flat under the
+   ceiling and is hidden. script.js sets --pole (arm length) and --mon-z (how far away it hangs). */
+html.room-on .monitor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: min(640px, calc(100vw - 32px));
+  padding-top: var(--pole, 140px);
+  transform-origin: 50% 0;
+  transform: translate3d(-50%, -440px, var(--mon-z, -256px)) rotateX(-86deg);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.8, 0.45), opacity 0.3s ease 0.4s;
+}
+html.room-on[data-zone="home"] .monitor,
+html.room-on:not([data-zone]) .monitor {
+  transform: translate3d(-50%, -440px, var(--mon-z, -256px)) rotateX(0deg);
+  opacity: 1;
+  pointer-events: auto;
+  /* the 1.3 in the curve makes it swing a little past straight down and settle back */
+  transition: transform 1.15s cubic-bezier(0.25, 1.3, 0.4, 1) 0.3s, opacity 0.25s ease 0.3s;
+}
+/* at Home, turn the Projects screens behind the monitor down so they don't compete with it */
+html.room-on[data-zone="home"] .wc-n > .screen,
+html.room-on:not([data-zone]) .wc-n > .screen { opacity: 0.3; }
+/* the arm */
+html.room-on .monitor::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14px;
+  height: calc(var(--pole, 140px) + 2px);
+  margin-left: -7px;
+  background: linear-gradient(90deg, #06122B 0%, #2A4C8F 30%, #7DA6F0 50%, #2A4C8F 70%, #06122B 100%);
+}
+/* the bracket where the arm meets the screen */
+html.room-on .monitor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pole, 140px) - 16px);
+  width: 96px;
+  height: 12px;
+  margin-left: -48px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #4E78C8, #142B5C);
+}
+/* the screen */
+html.room-on .hero-grid {
+  position: relative;
+  width: auto;
+  gap: 18px;
+  padding: 34px 30px 26px;
+  justify-items: center;
+  border: 1px solid rgba(125, 184, 255, 0.5);
+  border-radius: 22px;
+  background: radial-gradient(120% 90% at 50% 0%, #0C2558 0%, #071634 46%, #040C20 100%);
+  box-shadow: 0 0 0 8px #02060F, 0 0 0 9px rgba(125, 184, 255, 0.3), 0 44px 120px -30px rgba(47, 107, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
 html.room-on .hero-copy { display: contents; }
 html.room-on .hero h1 { font-size: clamp(3rem, 7vw, 5.2rem); }
 html.room-on .hero-lead { font-size: 1.12rem; max-width: 40ch; text-wrap: balance; }
@@ -843,7 +927,6 @@ html.room-on .contact-links { justify-content: center; }
   html.room-on .about-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   html.room-on .back-btn { top: 58px; left: 12px; padding: 9px 16px 9px 13px; font-size: 0.9rem; }
   html.room-on .head-row { padding: 12px 14px; }
-  html.room-on .hero { top: calc(50% - 90px); }
   html.room-on .hero-grid { padding: 22px 18px 18px; gap: 14px; }
   html.room-on .hero h1 { font-size: 3rem; }
   html.room-on .hero-lead { font-size: 1.02rem; }
@@ -857,5 +940,4 @@ html.room-on .contact-links { justify-content: center; }
 html.lite .column, html.lite .fin i, html.lite .halo, html.lite .emblem-spin, html.lite .cube { animation: none; }
 html.lite .fin i { opacity: 0.7; }
 html.lite .cube { transform: rotateX(28deg) rotateY(35deg); }
-html.lite .tilt { transition: none; }
-html.room-on.lite .hero { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(4, 10, 24, 0.8); }
+html.lite .tilt, html.lite .mon-tilt { transition: none; }
