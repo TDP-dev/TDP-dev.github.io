@@ -36,9 +36,10 @@
   // Which wall each project screen is on and how far along it.
   // "at" has to match the --lx value in index.html or the camera looks at the wrong spot.
   var PROJECTS = {
-    asml:    { zone: 'projects', at: -490 },
-    sales:   { zone: 'projects', at: 0 },
-    housing: { zone: 'projects', at: 490 },
+    asml:    { zone: 'projects', at: -546 },
+    risk:    { zone: 'projects', at: -182 },
+    sales:   { zone: 'projects', at: 182 },
+    housing: { zone: 'projects', at: 546 },
     game:    { zone: 'side', at: -620 }
   };
 
@@ -68,9 +69,10 @@
           ? { x: 150, y: 250, z: at, yaw: 90, dist: 850 }
           : { x: 200, y: 0, z: at + 265, yaw: 90, dist: 800 };
       }
+      // Projects wall has four smaller screens, so the camera gets closer than on the side wall.
       return narrow
-        ? { x: at, y: 250, z: -150, yaw: 0, dist: 850 }
-        : { x: at + 265, y: 0, z: -200, yaw: 0, dist: 800 };
+        ? { x: at, y: 190, z: -350, yaw: 0, dist: 650 }
+        : { x: at + 200, y: 0, z: -390, yaw: 0, dist: 610 };
     }
     if (narrow) {
       // Phones: lower the camera just enough that the wall title sits under the top bar.

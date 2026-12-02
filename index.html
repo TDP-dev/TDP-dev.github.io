@@ -53,17 +53,22 @@
       <!-- titles and project screens on each wall -->
       <div class="wc wc-n">
         <p class="wall-title">Projects</p>
-        <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -490px">
+        <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -546px">
           <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="#2F6BFF"><rect x="52" y="104" width="34" height="58" rx="5"/><rect x="100" y="78" width="34" height="84" rx="5"/><rect x="148" y="118" width="34" height="44" rx="5"/><rect x="196" y="56" width="34" height="106" rx="5" fill="#7DB8FF"/><rect x="244" y="92" width="34" height="70" rx="5"/></g><path d="M52 70 L117 44 L165 82 L213 28 L261 52" fill="none" stroke="#EEF3FB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g><rect x="318" y="40" width="96" height="24" rx="12" fill="#5FD3A0"/><rect x="318" y="76" width="96" height="24" rx="12" fill="#F2C15C"/><rect x="318" y="112" width="96" height="24" rx="12" fill="#FF8296"/></g></svg>
           <span class="screen-name">Supplier risk system</span>
           <span class="screen-sub">Capstone for ASML</span>
         </button>
-        <button class="screen" type="button" tabindex="-1" data-project="sales" style="--lx: 0px">
+        <button class="screen" type="button" tabindex="-1" data-project="risk" style="--lx: -182px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g><circle cx="62" cy="44" r="9" fill="#FF8296"/><rect x="86" y="36" width="96" height="16" rx="8" fill="#EEF3FB"/><rect x="214" y="36" width="190" height="16" rx="8" fill="#4C8DFF"/></g><g><circle cx="62" cy="80" r="9" fill="#FF9A62"/><rect x="86" y="72" width="74" height="16" rx="8" fill="#EEF3FB"/><rect x="214" y="72" width="128" height="16" rx="8" fill="#4C8DFF"/></g><g><circle cx="62" cy="116" r="9" fill="#F2C15C"/><rect x="86" y="108" width="104" height="16" rx="8" fill="#EEF3FB"/><rect x="214" y="108" width="84" height="16" rx="8" fill="#4C8DFF"/></g><g><circle cx="62" cy="152" r="9" fill="#5FD3A0"/><rect x="86" y="144" width="66" height="16" rx="8" fill="#EEF3FB"/><rect x="214" y="144" width="34" height="16" rx="8" fill="#4C8DFF"/></g></svg>
+          <span class="screen-name">Risk scorer</span>
+          <span class="screen-sub">Python, live scorecard</span>
+        </button>
+        <button class="screen" type="button" tabindex="-1" data-project="sales" style="--lx: 182px">
           <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="none" stroke="#7DB8FF" stroke-width="3"><rect x="44" y="26" width="108" height="40" rx="10"/><rect x="176" y="26" width="108" height="40" rx="10"/><rect x="308" y="26" width="108" height="40" rx="10"/></g><g fill="#EEF3FB"><rect x="58" y="40" width="52" height="12" rx="6"/><rect x="190" y="40" width="64" height="12" rx="6"/><rect x="322" y="40" width="44" height="12" rx="6"/></g><path d="M44 150 L106 138 L168 146 L230 118 L292 124 L354 100 L416 108" fill="none" stroke="#5E6F8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 142 L106 122 L168 130 L230 98 L292 104 L354 84 L416 92 V166 H44 Z" fill="#2F6BFF" fill-opacity="0.22"/><path d="M44 142 L106 122 L168 130 L230 98 L292 104 L354 84 L416 92" fill="none" stroke="#4C8DFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="354" cy="84" r="8" fill="#EEF3FB"/></svg>
           <span class="screen-name">Sales dashboard</span>
           <span class="screen-sub">Built on SQL, live</span>
         </button>
-        <button class="screen" type="button" tabindex="-1" data-project="housing" style="--lx: 490px">
+        <button class="screen" type="button" tabindex="-1" data-project="housing" style="--lx: 546px">
           <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="none" stroke="#EEF3FB" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M58 104 L112 58 L166 104"/><path d="M72 94 V146 H152 V94"/><path d="M102 146 V116 H122 V146"/></g><rect x="212" y="54" width="200" height="22" rx="11" fill="#7DB8FF"/><rect x="212" y="90" width="150" height="22" rx="11" fill="#4C8DFF"/><rect x="212" y="126" width="104" height="22" rx="11" fill="#2F6BFF"/></svg>
           <span class="screen-name">Veterans' housing app</span>
           <span class="screen-sub">Scrum team project</span>
@@ -116,6 +121,7 @@
 <div class="picker" id="picker" role="group" aria-label="Choose a project">
   <span class="picker-label">Pick a screen</span>
   <button type="button" data-project="asml" data-home="projects">Supplier risk system</button>
+  <button type="button" data-project="risk" data-home="projects">Risk scorer</button>
   <button type="button" data-project="sales" data-home="projects">Sales dashboard</button>
   <button type="button" data-project="housing" data-home="projects">Veterans' housing app</button>
   <button type="button" data-project="game" data-home="side">Roblox game</button>
@@ -242,6 +248,27 @@
           </div>
           <p class="demo-note">A simplified replay with invented suppliers, where the tier is the highest of the three scores. The real prototype ran on Microsoft Forms, Power Automate, OpenAI and Excel.</p>
         </div>
+      </article>
+
+      <article class="project project-row reveal" id="project-risk" data-project="risk">
+        <span class="cover cover-wide" aria-hidden="true">
+          <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gRisk" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#02060F"/><stop offset="1" stop-color="#0B2F78"/></linearGradient></defs>
+            <rect width="480" height="170" fill="url(#gRisk)"/>
+            <g><circle cx="76" cy="38" r="8" fill="#FF8296"/><rect x="98" y="31" width="96" height="14" rx="7" fill="#EEF3FB"/><rect x="226" y="31" width="186" height="14" rx="7" fill="#4C8DFF"/></g>
+            <g><circle cx="76" cy="70" r="8" fill="#FF9A62"/><rect x="98" y="63" width="74" height="14" rx="7" fill="#EEF3FB"/><rect x="226" y="63" width="126" height="14" rx="7" fill="#4C8DFF"/></g>
+            <g><circle cx="76" cy="102" r="8" fill="#F2C15C"/><rect x="98" y="95" width="104" height="14" rx="7" fill="#EEF3FB"/><rect x="226" y="95" width="82" height="14" rx="7" fill="#4C8DFF"/></g>
+            <g><circle cx="76" cy="134" r="8" fill="#5FD3A0"/><rect x="98" y="127" width="66" height="14" rx="7" fill="#EEF3FB"/><rect x="226" y="127" width="34" height="14" rx="7" fill="#4C8DFF"/></g>
+          </svg>
+        </span>
+        <h3 tabindex="-1">Supplier risk scorer in Python</h3>
+        <p class="meta">Personal project, December 2026. Built with Claude as a coding partner.</p>
+        <dl class="facts">
+          <div><dt>What it is</dt><dd>A Python script that scores a list of suppliers on delivery, quality and continuity, sorts them into four risk tiers, and explains every score. It is my own small, public version of the idea behind my capstone, with made-up suppliers and my own rules.</dd></div>
+          <div><dt>How it works</dt><dd>The rules sit in one readable file. Every score comes with its reasons and the points each one adds. One very weak area raises a supplier's tier so an average can't hide it, and missing data counts as risk.</dd></div>
+          <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">Unit tests</li><li class="chip">TOML</li><li class="chip">JavaScript</li></ul></dd></div>
+          <div><dt>Links</dt><dd><a href="https://tdp-dev.github.io/supplier-risk-scorer/" target="_blank" rel="noopener">Open the live scorecard</a> or <a href="https://github.com/TDP-dev/supplier-risk-scorer" target="_blank" rel="noopener">read the code on GitHub</a>.</dd></div>
+        </dl>
       </article>
 
       <article class="project project-row reveal" id="project-sales" data-project="sales">
