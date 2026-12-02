@@ -528,8 +528,6 @@ html.room-on .site-nav a {
   border-radius: 50%;
   border: 1.5px solid rgba(125, 184, 255, 0.5);
   background: rgba(4, 10, 24, 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   box-shadow: 0 8px 26px -8px rgba(47, 107, 255, 0.75);
   color: var(--ink);
   font-size: 0.7rem;
@@ -628,9 +626,7 @@ html.room-on .picker {
   padding: 8px 8px 8px 18px;
   border-radius: 999px;
   border: 1px solid rgba(125, 184, 255, 0.32);
-  background: rgba(4, 10, 24, 0.86);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(4, 10, 24, 0.92);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, 14px);
@@ -689,9 +685,7 @@ html.room-on .section {
   overflow-y: auto;
   border: 1px solid rgba(125, 184, 255, 0.34);
   border-radius: 22px;
-  background: rgba(4, 10, 24, 0.88);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: rgba(4, 10, 24, 0.93);
   box-shadow: 0 30px 90px -30px rgba(47, 107, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   transform: translateX(48px);
   scrollbar-width: thin;
@@ -841,3 +835,12 @@ html.room-on .contact-links { justify-content: center; }
   html.room-on .find-me { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   html.room-on .room-hint { display: none; }
 }
+
+/* ---------- Lighter mode ----------
+   script.js adds "lite" to <html> when the room is running slowly. The design stays the
+   same; only the continuous background motion and the frosted glass are switched off. */
+html.lite .column, html.lite .fin i, html.lite .halo, html.lite .emblem-spin, html.lite .cube { animation: none; }
+html.lite .fin i { opacity: 0.7; }
+html.lite .cube { transform: rotateX(28deg) rotateY(35deg); }
+html.lite .tilt { transition: none; }
+html.room-on.lite .hero { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(4, 10, 24, 0.8); }

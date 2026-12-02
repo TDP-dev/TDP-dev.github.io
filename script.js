@@ -19,6 +19,8 @@
 
   var room = $('#room');
   var world = $('#world');
+  var tiltEl = $('#tilt');
+  var perspNow = 800;
   var backBtn = $('#backBtn');
   var navLinks = $all('.site-nav a');
   var zones = $all('.zone');
@@ -106,6 +108,7 @@
     var turn = ((cam.yaw - yawNow) % 360 + 540) % 360 - 180;
     yawNow += turn;
     room.style.setProperty('--persp', p + 'px');
+    if (p !== perspNow) { perspNow = p; tiltEl.style.transform = ''; }
     if (instant) { world.classList.add('no-glide'); }
     world.style.transform = 'translateZ(' + p + 'px) rotateY(' + yawNow + 'deg) translate3d(' +
       (-cam.x) + 'px, ' + (-cam.y) + 'px, ' + (-cam.z) + 'px)';
@@ -239,15 +242,15 @@
     var tiltX = 0;
     var tiltY = 0;
     window.addEventListener('pointermove', function (event) {
-      if (!isRoom()) { return; }
+      if (!isRoom() || root.classList.contains('lite')) { return; }
       tiltY = (event.clientX / window.innerWidth - 0.5) * 5;
       tiltX = (event.clientY / window.innerHeight - 0.5) * -3.5;
       if (tiltQueued) { return; }
       tiltQueued = true;
       window.requestAnimationFrame(function () {
         tiltQueued = false;
-        room.style.setProperty('--tilt-x', tiltX.toFixed(2) + 'deg');
-        room.style.setProperty('--tilt-y', tiltY.toFixed(2) + 'deg');
+        // Set the transform straight on the one element, so the browser has nothing else to restyle.
+        tiltEl.style.transform = 'translateZ(' + perspNow + 'px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) translateZ(' + (-perspNow) + 'px)';
       });
     });
   }
@@ -365,11 +368,28 @@
     }
   }
 
+  /* If the first seconds in the room run slowly, switch off the decorative motion (flickers,
+     cubes, mouse tilt, frosted glass). The room looks the same, just stiller. */
+  function watchFrameRate() {
+    if (reduceMotion || !window.requestAnimationFrame) { return; }
+    var frames = 0;
+    var start = 0;
+    function tick(now) {
+      if (!isRoom() || document.visibilityState !== 'visible') { return; }
+      if (!start) { start = now; }
+      frames += 1;
+      if (now - start < 3000) { window.requestAnimationFrame(tick); return; }
+      if (frames / ((now - start) / 1000) < 40) { root.classList.add('lite'); tiltEl.style.transform = ''; }
+    }
+    window.setTimeout(function () { window.requestAnimationFrame(tick); }, 1500);
+  }
+
   viewToggle.addEventListener('click', function () { setView(!isRoom(), true); });
   labelToggle();
 
   if (isRoom()) {
     buildRoomDetails();
+    watchFrameRate();
     var startZone = window.location.hash.replace('#', '');
     if (ZONE_ORDER.indexOf(startZone) > 0) {
       go(startZone, null, { instant: true });
