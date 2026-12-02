@@ -53,7 +53,8 @@
      walls is a level turn and glide. Wall titles hang near the top of each wall; on short, wide
      screens the camera simply stands a little further back so the title still fits. */
   function distanceFor(base) {
-    var needed = 430 * perspective() / Math.max(120, window.innerHeight / 2 - 30);
+    // 84px keeps the title clear of the top bar, with room for the slight mouse tilt.
+    var needed = 430 * perspective() / Math.max(120, window.innerHeight / 2 - 84);
     return Math.min(1800, Math.max(base, Math.round(needed)));
   }
 
@@ -72,14 +73,17 @@
         : { x: at + 265, y: 0, z: -200, yaw: 0, dist: 800 };
     }
     if (narrow) {
-      // Phones use a simpler room: the camera drops a little so the wall shows above the sheet.
+      // Phones use a simpler room: the camera drops just enough to put the wall's title
+      // below the top bar, so the wall shows above the content sheet.
+      var phoneScale = perspective() / 1000;
+      var drop = Math.max(0, Math.min(330, Math.round((window.innerHeight / 2 - 84) / phoneScale - 430)));
       switch (zone) {
         case 'projects':   return { x: 0, y: 100, z: 850, yaw: 0, dist: 1850 };
         case 'side':       return { x: -850, y: 100, z: -380, yaw: 90, dist: 1850 };
-        case 'experience': return { x: 0, y: 150, z: 480, yaw: 90, dist: 1000 };
-        case 'skills':     return { x: 0, y: 150, z: -480, yaw: -90, dist: 1000 };
-        case 'contact':    return { x: 0, y: 150, z: 0, yaw: 180, dist: 1000 };
-        case 'about':      return { x: 0, y: 150, z: 480, yaw: -90, dist: 1000 };
+        case 'experience': return { x: 0, y: drop, z: 480, yaw: 90, dist: 1000 };
+        case 'skills':     return { x: 0, y: drop, z: -480, yaw: -90, dist: 1000 };
+        case 'contact':    return { x: 0, y: drop, z: 0, yaw: 180, dist: 1000 };
+        case 'about':      return { x: 0, y: drop, z: 480, yaw: -90, dist: 1000 };
         default:           return { x: 0, y: 0, z: 560, yaw: 0, dist: 1560 };
       }
     }
