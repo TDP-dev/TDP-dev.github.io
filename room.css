@@ -1,0 +1,843 @@
+/* Tim Pata portfolio: the 3D room.
+   Everything here only applies when <html> has the class "room-on".
+   The room is built from flat panels placed in 3D with CSS transforms, so there is no
+   library to download. Reading text always happens on flat panels in front of the room. */
+
+html.room-on,
+html.room-on body { height: 100%; overflow: hidden; }
+/* How much room the navigation circles need at the bottom of the screen */
+html.room-on { --nav-space: 250px; }
+html.room-on body { background: #02040A; }
+
+/* ---------- The room itself ---------- */
+
+html.room-on .room {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #02040A;
+  perspective: var(--persp, 800px);
+}
+
+.tilt,
+.world {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* A small head movement that follows the mouse */
+.tilt {
+  left: 50%;
+  top: 50%;
+  transform: translateZ(var(--persp, 800px)) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(calc(var(--persp, 800px) * -1));
+  transition: transform 0.7s ease-out;
+}
+
+/* The camera: script.js sets this element's transform to move around */
+.world {
+  left: 0;
+  top: 0;
+  transition: transform 1.3s cubic-bezier(0.6, 0.05, 0.2, 1);
+}
+.world.no-glide { transition: none; }
+
+/* Surfaces: each one is drawn at a quarter of its real size and scaled up 4x, so the browser
+   has very little to paint. They are a hair smaller than the room (498 instead of 500) so
+   that no surface cuts through another, which keeps browsers from mis-drawing them. */
+.wall {
+  position: absolute;
+  left: -249px;
+  top: -112px;
+  width: 498px;
+  height: 224px;
+  cursor: pointer;
+  background-color: #040C1E;
+  background-image:
+    linear-gradient(180deg, rgba(2, 4, 10, 0.92) 0%, rgba(7, 26, 61, 0) 44%, rgba(47, 107, 255, 0.3) 100%),
+    linear-gradient(180deg, transparent 0 79.4%, rgba(125, 184, 255, 0.16) 79.4% 80%, rgba(47, 107, 255, 0.07) 80% 100%),
+    repeating-linear-gradient(90deg, rgba(125, 184, 255, 0.1) 0 1px, transparent 1px 62.25px);
+  box-shadow: inset 0 0 42px rgba(2, 4, 10, 0.9);
+}
+.wall-n { transform: translateZ(-1000px) scale(4); }
+.wall-s { transform: rotateY(180deg) translateZ(-1000px) scale(4); }
+.wall-e { transform: rotateY(-90deg) translateZ(-1000px) scale(4); }
+.wall-w { transform: rotateY(90deg) translateZ(-1000px) scale(4); cursor: default; }
+.wall-e { cursor: default; }
+
+.wall-zone { position: absolute; top: 0; width: 50%; height: 100%; cursor: pointer; }
+.wall-zone-a { left: 0; }
+.wall-zone-b { left: 50%; }
+
+/* Lighting: a dark sheet over each wall that lifts when the wall is in focus */
+.wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #02040A;
+  opacity: 0.12;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+html[data-wall="n"] .wall::after,
+html[data-wall="e"] .wall::after,
+html[data-wall="s"] .wall::after,
+html[data-wall="w"] .wall::after { opacity: 0.74; }
+html[data-wall="n"] .wall-n::after,
+html[data-wall="e"] .wall-e::after,
+html[data-wall="s"] .wall-s::after,
+html[data-wall="w"] .wall-w::after { opacity: 0; }
+
+.floor,
+.ceiling {
+  position: absolute;
+  left: -249px;
+  top: -249px;
+  width: 498px;
+  height: 498px;
+  transition: opacity 0.9s ease;
+}
+.floor {
+  transform: rotateX(90deg) translateZ(-450px) scale(4);
+  background-color: #02040A;
+  background-image:
+    radial-gradient(closest-side, rgba(47, 107, 255, 0.3), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(125, 184, 255, 0.2) 0 1px, transparent 1px 25px),
+    repeating-linear-gradient(90deg, rgba(125, 184, 255, 0.2) 0 1px, transparent 1px 25px);
+}
+.ceiling {
+  transform: rotateX(-90deg) translateZ(-450px) scale(4);
+  background-color: #02040A;
+  background-image:
+    linear-gradient(90deg, transparent 0 30%, rgba(125, 184, 255, 0.5) 30% 31%, transparent 31% 69%, rgba(125, 184, 255, 0.5) 69% 70%, transparent 70%),
+    radial-gradient(closest-side, rgba(47, 107, 255, 0.26), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(125, 184, 255, 0.07) 0 1px, transparent 1px 62.25px),
+    repeating-linear-gradient(90deg, rgba(125, 184, 255, 0.07) 0 1px, transparent 1px 62.25px);
+}
+html[data-project] .floor,
+html[data-project] .ceiling { opacity: 0.45; }
+
+/* A pool of light on the floor that travels to whichever wall is in focus */
+.spot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250px;
+  height: 250px;
+  margin: -125px 0 0 -125px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(125, 184, 255, 0.55), rgba(47, 107, 255, 0.18) 55%, transparent);
+  transform: translate(var(--spot-x, 0px), var(--spot-y, 0px));
+  transition: transform 1.3s cubic-bezier(0.6, 0.05, 0.2, 1);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 4, 10, 0.78) 100%);
+}
+
+/* ---------- Room details ----------
+   Flat details that sit a hair in front of each surface: light strips, corner columns,
+   data fins, a floor emblem with a lane to every section, and a ceiling halo.
+   script.js builds these, so index.html stays short. Nothing here cuts through a wall,
+   floor or ceiling, and all of it steps back when you focus on a section. */
+
+.dc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.dc-n { transform: translateZ(-998.5px); }
+.dc-s { transform: rotateY(180deg) translateZ(-998.5px); }
+.dc-e { transform: rotateY(-90deg) translateZ(-998.5px); }
+.dc-w { transform: rotateY(90deg) translateZ(-998.5px); }
+.dc-floor { transform: rotateX(90deg) translateZ(-449px); }
+.dc-ceil { transform: rotateX(-90deg) translateZ(-449px); }
+
+.dc > * { position: absolute; will-change: transform; transition: opacity 0.9s ease; }
+
+/* Light strips along the top and bottom of every wall */
+.strip {
+  left: -984px;
+  width: 1968px;
+  height: 10px;
+  background: linear-gradient(180deg, transparent, rgba(125, 184, 255, 0.95) 45%, rgba(125, 184, 255, 0.95) 55%, transparent);
+}
+.strip-top { top: -444px; opacity: 0.7; }
+.strip-base { top: 432px; }
+
+/* A column of light in every corner */
+.column {
+  top: -436px;
+  width: 34px;
+  height: 872px;
+  background: linear-gradient(90deg, transparent, rgba(125, 184, 255, 0.5) 42%, #DCEBFF 50%, rgba(125, 184, 255, 0.5) 58%, transparent);
+  animation: breathe 6s ease-in-out infinite;
+}
+.column-l { left: -992px; }
+.column-r { left: 958px; }
+
+/* Data fins: stacks of bars that flank the front and back walls */
+.fin {
+  left: calc(var(--lx, 0px) - 80px);
+  top: -250px;
+  width: 160px;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.fin i {
+  display: block;
+  height: 12px;
+  width: var(--w, 100%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(47, 107, 255, 0.25), #7DB8FF, rgba(47, 107, 255, 0.25));
+  animation: flicker 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+
+/* A slim marker between the two halves of each side wall */
+.divider {
+  left: calc(var(--lx, 0px) - 4px);
+  top: -300px;
+  width: 8px;
+  height: 640px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, transparent, rgba(125, 184, 255, 0.75) 30%, rgba(125, 184, 255, 0.75) 70%, transparent);
+}
+
+/* Floor: an emblem in the middle with a lane of light out to each section */
+.emblem { left: -330px; top: -330px; width: 660px; height: 660px; }
+.emblem-spin {
+  left: -270px;
+  top: -270px;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  border: 5px dashed rgba(125, 184, 255, 0.55);
+  animation: spin 90s linear infinite;
+}
+.lane {
+  left: 0;
+  top: -4px;
+  width: var(--len);
+  height: 8px;
+  border-radius: 4px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--turn)) translateX(345px);
+  background: linear-gradient(90deg, rgba(125, 184, 255, 0.75), rgba(47, 107, 255, 0.2));
+  opacity: 0.35;
+}
+.pad {
+  left: calc(var(--px) - 70px);
+  top: calc(var(--py) - 70px);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 5px solid rgba(125, 184, 255, 0.7);
+  background: radial-gradient(closest-side, rgba(47, 107, 255, 0.45), transparent);
+}
+
+/* Ceiling: a halo over the middle of the room */
+.halo {
+  left: -280px;
+  top: -280px;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  border: 12px solid #A9CBFF;
+  box-shadow: 0 0 46px rgba(47, 107, 255, 0.9), inset 0 0 46px rgba(47, 107, 255, 0.7);
+  animation: breathe 7s ease-in-out infinite;
+}
+.halo-inner {
+  left: -150px;
+  top: -150px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 4px solid rgba(125, 184, 255, 0.6);
+}
+
+/* A floating cube in each front corner */
+.beacon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--bx), var(--by), var(--bz));
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+.cube {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: tumble 26s linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+.cube i {
+  position: absolute;
+  left: -36px;
+  top: -36px;
+  width: 72px;
+  height: 72px;
+  border: 3px solid rgba(169, 203, 255, 0.9);
+  background: rgba(47, 107, 255, 0.16);
+  box-shadow: inset 0 0 26px rgba(47, 107, 255, 0.55);
+}
+.cube i:nth-child(1) { transform: translateZ(36px); }
+.cube i:nth-child(2) { transform: rotateY(180deg) translateZ(36px); }
+.cube i:nth-child(3) { transform: rotateY(90deg) translateZ(36px); }
+.cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(36px); }
+.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(36px); }
+.cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(36px); }
+
+/* How the details react to focus */
+html[data-wall="n"] .dc-wall:not(.dc-n) > *,
+html[data-wall="e"] .dc-wall:not(.dc-e) > *,
+html[data-wall="s"] .dc-wall:not(.dc-s) > *,
+html[data-wall="w"] .dc-wall:not(.dc-w) > * { opacity: 0.3; }
+html[data-project] .dc > *,
+html[data-project] .beacon { opacity: 0.22; }
+html[data-zone="projects"] .lane[data-zone="projects"],
+html[data-zone="side"] .lane[data-zone="side"],
+html[data-zone="experience"] .lane[data-zone="experience"],
+html[data-zone="contact"] .lane[data-zone="contact"],
+html[data-zone="about"] .lane[data-zone="about"],
+html[data-zone="skills"] .lane[data-zone="skills"] { opacity: 1; }
+
+@keyframes breathe { 50% { opacity: 0.62; } }
+@keyframes flicker { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes tumble {
+  from { transform: rotateX(28deg) rotateY(0deg); }
+  to { transform: rotateX(28deg) rotateY(360deg); }
+}
+
+/* What hangs on the walls. Each item is its own small layer at full sharpness, placed just
+   in front of its wall. Positions are measured from the middle of the wall. */
+.wc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.wc-n { transform: translateZ(-997px); }
+.wc-s { transform: rotateY(180deg) translateZ(-997px); }
+.wc-e { transform: rotateY(-90deg) translateZ(-997px); }
+.wc-w { transform: rotateY(90deg) translateZ(-997px); }
+
+.wc > * {
+  position: absolute;
+  left: var(--lx, 0px);
+  margin: 0;
+  will-change: transform;
+  transition: opacity 0.8s ease;
+}
+
+html[data-wall="n"] .wc:not(.wc-n) > *,
+html[data-wall="e"] .wc:not(.wc-e) > *,
+html[data-wall="s"] .wc:not(.wc-s) > *,
+html[data-wall="w"] .wc:not(.wc-w) > * { opacity: 0.2; }
+html[data-zone="about"] .wc-w > [data-part="skills"],
+html[data-zone="skills"] .wc-w > [data-part="about"],
+html[data-zone="side"] .wc-e > [data-part="experience"],
+html[data-zone="experience"] .wc-e > [data-part="side"] { opacity: 0.16; }
+
+.wall-title {
+  top: -430px;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 124px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  padding: 0 8px 0.1em;
+  background: linear-gradient(100deg, #FFFFFF 10%, #A9CBFF 55%, #2F6BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wall-art { top: -225px; transform: translateX(-50%); }
+
+.pillars { display: flex; align-items: flex-end; gap: 36px; height: 360px; }
+.pillars span {
+  display: flex;
+  justify-content: center;
+  width: 136px;
+  height: var(--h);
+  padding-top: 16px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(180deg, #7DB8FF 0%, rgba(47, 107, 255, 0.55) 45%, rgba(47, 107, 255, 0) 100%);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  color: #02040A;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 330px;
+  height: 330px;
+  border-radius: 50%;
+  border: 9px solid #7DB8FF;
+  box-shadow: 0 0 60px rgba(47, 107, 255, 0.85), inset 0 0 70px rgba(47, 107, 255, 0.55);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 128px;
+  letter-spacing: -0.05em;
+  color: #EEF3FB;
+}
+
+.tiles { display: grid; grid-template-columns: repeat(3, 172px); gap: 22px; }
+.tiles span {
+  display: grid;
+  place-items: center;
+  height: 104px;
+  border-radius: 18px;
+  border: 2.5px solid rgba(125, 184, 255, 0.6);
+  background: rgba(47, 107, 255, 0.2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 34px;
+  color: #EEF3FB;
+}
+
+/* Project screens on the north wall */
+
+.screen {
+  left: calc(var(--lx, 0px) - 230px);
+  top: -232px;
+  width: 460px;
+  display: grid;
+  gap: 6px;
+  padding: 0 0 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 3px solid rgba(125, 184, 255, 0.55);
+  background: #050E22;
+  color: #EEF3FB;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 0 44px rgba(47, 107, 255, 0.45);
+  transition: opacity 0.7s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s ease, border-color 0.3s ease;
+}
+.screen svg { display: block; width: 100%; max-width: none; height: 190px; }
+.screen-name { padding: 16px 26px 0; font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; }
+.screen-sub { padding: 0 26px; font-size: 25px; font-weight: 500; color: #9AA9C0; }
+
+.screen:hover { border-color: #FFFFFF; box-shadow: 0 0 60px rgba(125, 184, 255, 0.8); transform: scale(1.03); }
+html[data-project] .wc > .screen { opacity: 0.14; }
+html[data-project] .wc > .screen.is-active {
+  opacity: 1;
+  transform: scale(1.04);
+  border-color: #FFFFFF;
+  box-shadow: 0 0 70px rgba(125, 184, 255, 0.95);
+}
+html[data-project] .wc > .wall-title { opacity: 0.18; }
+
+/* An empty frame for projects still to come */
+.screen-soon {
+  display: grid;
+  place-items: center;
+  height: 306px;
+  padding: 0 40px;
+  border-style: dashed;
+  background: rgba(5, 14, 34, 0.5);
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.15;
+  color: #9AA9C0;
+}
+/* When a centered panel has slid up over the wall title, fade the title out */
+html.wall-title-hidden .wc > .wall-title { opacity: 0; }
+
+/* ---------- Controls that float over the room ---------- */
+
+html.room-on .site-head {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  background: none;
+  border: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+html.room-on .site-head a,
+html.room-on .site-head button { pointer-events: auto; }
+html.room-on .head-row { width: 100%; padding: 14px 20px; min-height: 0; }
+html.room-on .progress { display: none; }
+html.room-on .brand { font-size: 1.35rem; text-shadow: 0 2px 16px rgba(2, 4, 10, 0.9); }
+html.room-on .view-toggle { margin-left: auto; background: rgba(4, 10, 24, 0.8); }
+html.room-on .view-toggle:hover { background: rgba(47, 107, 255, 0.35); }
+
+/* Navigation: a small map of the room seen from above. Home is the middle, and each section
+   sits where its wall is: Projects ahead, Contact behind, Skills and About on the left wall,
+   Side projects and Experience on the right wall. --nx and --ny place a circle from the middle of Home. */
+html.room-on .site-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 126px;
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+html.room-on .site-nav a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(125, 184, 255, 0.5);
+  background: rgba(4, 10, 24, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 26px -8px rgba(47, 107, 255, 0.75);
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  transform: translate(var(--nx, 0px), var(--ny, 0px));
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  pointer-events: auto;
+}
+html.room-on .site-nav a:hover {
+  border-color: #FFFFFF;
+  background: rgba(47, 107, 255, 0.45);
+  transform: translate(var(--nx, 0px), var(--ny, 0px)) scale(1.08);
+}
+html.room-on .site-nav a[data-go="projects"]   { --nx: 0px;   --ny: -77px; }
+html.room-on .site-nav a[data-go="contact"]    { --nx: 0px;   --ny: 77px; }
+html.room-on .site-nav a[data-go="skills"]     { --nx: -80px; --ny: -42px; }
+html.room-on .site-nav a[data-go="about"]      { --nx: -80px; --ny: 42px; }
+html.room-on .site-nav a[data-go="side"]       { --nx: 80px;  --ny: -42px; }
+html.room-on .site-nav a[data-go="experience"] { --nx: 80px;  --ny: 42px; }
+html.room-on .nav-label { max-width: 56px; white-space: normal; text-align: center; line-height: 1.12; }
+html.room-on .site-nav a.nav-home {
+  display: grid;
+  width: 74px;
+  height: 74px;
+  margin: -37px 0 0 -37px;
+  font-size: 0.82rem;
+  border-color: rgba(125, 184, 255, 0.8);
+}
+
+html.room-on .site-nav a.is-current {
+  background: linear-gradient(135deg, #3A72FF, var(--blue-deep));
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+  box-shadow: 0 0 34px rgba(47, 107, 255, 0.95);
+}
+/* The section you are in turns into a back arrow that returns to Home */
+html.room-on .site-nav a.is-current:not(.nav-home) .nav-label { display: none; }
+html.room-on .site-nav a.is-current:not(.nav-home)::before {
+  content: "";
+  width: 22px;
+  height: 16px;
+  background: #FFFFFF;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M8 1 L1.5 8 L8 15 M2 8 H21' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M8 1 L1.5 8 L8 15 M2 8 H21' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.room-on .site-nav a.is-current:not(.nav-home)::after { content: "Back"; font-size: 0.7rem; }
+
+html.room-on .back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  top: 66px;
+  left: 20px;
+  z-index: 30;
+  font-weight: 600;
+  padding: 11px 20px 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--sky);
+  background: rgba(4, 10, 24, 0.88);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-12px);
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0s linear 0.4s, background-color 0.2s ease;
+}
+html.room-on .back-btn::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-left: 2.5px solid var(--sky);
+  border-bottom: 2.5px solid var(--sky);
+  transform: rotate(45deg);
+  margin-left: 3px;
+}
+html.room-on .back-btn:hover { background: rgba(47, 107, 255, 0.4); }
+html.room-on[data-project] .back-btn {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s, visibility 0s, background-color 0.2s ease;
+}
+
+html.room-on .picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  left: 50%;
+  bottom: var(--nav-space);
+  z-index: 25;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 184, 255, 0.32);
+  background: rgba(4, 10, 24, 0.86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 14px);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+}
+html.room-on[data-zone="projects"] .picker button[data-home="side"],
+html.room-on[data-zone="side"] .picker button[data-home="projects"] { display: none; }
+html.room-on[data-zone="projects"]:not([data-project]) .picker,
+html.room-on[data-zone="side"]:not([data-project]) .picker {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 0.45s ease 0.5s, transform 0.45s ease 0.5s, visibility 0s;
+}
+.picker-label { font-size: var(--step--1); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.picker button {
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(125, 184, 255, 0.4);
+  background: var(--sky-soft);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.picker button:hover { background: rgba(47, 107, 255, 0.45); border-color: #FFFFFF; }
+
+/* ---------- Content panels ---------- */
+
+html.room-on .site-foot { display: none; }
+
+html.room-on .zone {
+  position: fixed;
+  z-index: 20;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+html.room-on .zone.is-open,
+html.room-on:not([data-zone]) .hero {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s ease 0.5s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s, visibility 0s;
+}
+
+html.room-on .section {
+  top: 84px;
+  bottom: var(--nav-space);
+  right: clamp(16px, 4vw, 56px);
+  width: min(540px, 46vw);
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(125, 184, 255, 0.34);
+  border-radius: 22px;
+  background: rgba(4, 10, 24, 0.88);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 90px -30px rgba(47, 107, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform: translateX(48px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 184, 255, 0.4) transparent;
+}
+html.room-on .section.is-open { transform: none; }
+
+/* About and Contact sit in the middle of the screen, under the wall's title */
+html.room-on .section.panel-center {
+  left: 50%;
+  right: auto;
+  top: var(--center-top, 170px);
+  bottom: auto;
+  width: min(920px, calc(100% - 48px));
+  max-height: calc(100% - var(--center-top, 170px) - var(--nav-space));
+  transform: translate(-50%, 34px);
+}
+html.room-on .section.panel-center.is-open { transform: translate(-50%, 0); }
+html.room-on #contact.panel-center { width: min(600px, calc(100% - 48px)); text-align: center; }
+html.room-on #skills.panel-center { width: min(1040px, calc(100% - 48px)); }
+
+/* On wide screens the side panels can run down beside the circles */
+@media (min-width: 1240px) {
+  html.room-on .section:not(.panel-center) {
+    bottom: 24px;
+    width: min(540px, calc(50vw - 150px - clamp(16px, 4vw, 56px)));
+  }
+}
+html.room-on .section > .wrap { width: auto; padding: 26px 28px 30px; }
+html.room-on .section-title { font-size: 1.9rem; margin-bottom: 20px; }
+html.room-on .section-title::after { transform: none; }
+html.room-on .reveal { opacity: 1; transform: none; }
+
+/* Start view: the card in the middle of the room */
+html.room-on .hero {
+  left: 50%;
+  top: calc(50% - 104px);
+  width: min(640px, calc(100% - 32px));
+  padding: 0;
+  overflow: visible;
+  text-align: center;
+  border: 1px solid rgba(125, 184, 255, 0.3);
+  border-radius: 26px;
+  background: rgba(4, 10, 24, 0.66);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 30px 100px -30px rgba(47, 107, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform: translate(-50%, -50%) scale(0.95);
+}
+html.room-on .hero.is-open,
+html.room-on:not([data-zone]) .hero { transform: translate(-50%, -50%); transition-delay: 0.1s, 0.1s, 0s; }
+html.room-on .hero::before,
+html.room-on .hero::after { display: none; }
+html.room-on .hero-grid { width: auto; gap: 18px; padding: 34px 30px 26px; justify-items: center; }
+html.room-on .hero-copy { display: contents; }
+html.room-on .hero h1 { font-size: clamp(3rem, 7vw, 5.2rem); }
+html.room-on .hero-lead { font-size: 1.12rem; max-width: 40ch; text-wrap: balance; }
+html.room-on .hero-actions { display: none; }
+html.room-on .room-hint { display: block; order: 5; font-size: var(--step--1); color: var(--muted); }
+html.room-on .find-me { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.room-on .link-card { text-align: left; border-color: rgba(125, 184, 255, 0.4); }
+html.room-on .link-card .cover,
+html.room-on .link-note { display: none; }
+html.room-on .link-text { padding: 12px 16px 13px; gap: 0; }
+html.room-on .link-name { font-size: 1.25rem; }
+html.room-on .link-go { margin-top: 2px; }
+
+/* Panel versions of each section */
+/* The wall already shows these titles, so the panel's own heading is hidden unless the
+   panel has had to slide up over the wall title on a short screen. */
+html.room-on:not(.wall-title-hidden) #about .section-title,
+html.room-on:not(.wall-title-hidden) #skills .section-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html.room-on .about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px; align-items: start; }
+html.room-on .about-text { font-size: 0.98rem; gap: 12px; }
+html.room-on .about-lead { font-size: 1.6rem; }
+html.room-on .fact-list > div { grid-template-columns: 86px minmax(0, 1fr); padding: 9px 0; font-size: 0.95rem; }
+
+html.room-on .skill-table { border-top: 0; }
+html.room-on .skill-row { grid-template-columns: 178px minmax(0, 1fr); align-items: start; gap: 16px; padding-block: 11px; }
+html.room-on .skill-row:last-child { border-bottom: 0; }
+html.room-on .skill-row dt { font-size: 1.05rem; padding-top: 3px; }
+html.room-on .skill-row .chip { padding: 4px 11px; }
+html.room-on #about .section-title,
+html.room-on #skills .section-title { font-size: 1.5rem; margin-bottom: 14px; }
+
+html.room-on #projects .section-title,
+html.room-on #side .section-title,
+html.room-on .section-note { display: none; }
+html.room-on .project { display: none; border: 0; background: none; padding: 0; border-radius: 0; overflow: visible; box-shadow: none; }
+html.room-on .project.is-active { display: grid; }
+html.room-on .project .cover { display: none; }
+html.room-on .project h3 { font-size: 1.7rem; }
+
+html.room-on .timeline { --fill: 1 !important; }
+html.room-on .job::before { border-color: var(--sky); background: var(--blue); box-shadow: 0 0 0 5px var(--sky-soft); }
+html.room-on .job-body h3 { font-size: 1.25rem; }
+
+html.room-on .contact-inner { gap: 13px; justify-items: center; padding: 22px 34px 26px; }
+html.room-on .contact-title { font-size: clamp(2.6rem, 4.4vw, 3.4rem); }
+html.room-on .contact-lead { font-size: 1.05rem; max-width: 44ch; color: var(--soft); }
+html.room-on .contact-row { justify-content: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+html.room-on .contact-links { justify-content: center; }
+
+/* ---------- Small screens: a simpler room with a bottom sheet ---------- */
+
+/* Short laptop screens: slightly smaller circles leave more room for content */
+@media (max-height: 760px) and (min-width: 900px) {
+  html.room-on { --nav-space: 218px; }
+  html.room-on .site-nav { bottom: 110px; transform: scale(0.86); }
+  html.room-on .section > .wrap { padding: 20px 26px 22px; }
+  html.room-on .skill-row { padding-block: 7px; }
+  html.room-on .fact-list > div { padding: 7px 0; }
+}
+
+@media (max-width: 899px) {
+  html.room-on { --nav-space: 204px; }
+  html.room-on .site-nav { bottom: 102px; transform: scale(0.82); }
+  html.room-on .skill-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html.room-on .section,
+  html.room-on .section.panel-center,
+  html.room-on #contact.panel-center {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: var(--nav-space);
+    width: auto;
+    height: min(48%, 460px);
+    max-height: none;
+    transform: translateY(44px);
+  }
+  html.room-on .section.is-open,
+  html.room-on .section.panel-center.is-open { transform: none; }
+  html.room-on .section > .wrap { padding: 20px 18px 24px; }
+  html.room-on .about-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  html.room-on .back-btn { top: 58px; left: 12px; padding: 9px 16px 9px 13px; font-size: 0.9rem; }
+  html.room-on .head-row { padding: 12px 14px; }
+  html.room-on .hero { top: calc(50% - 90px); }
+  html.room-on .hero-grid { padding: 22px 18px 18px; gap: 14px; }
+  html.room-on .hero h1 { font-size: 3rem; }
+  html.room-on .hero-lead { font-size: 1.02rem; }
+  html.room-on .find-me { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html.room-on .room-hint { display: none; }
+}

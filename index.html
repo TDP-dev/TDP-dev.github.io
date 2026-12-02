@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tim Pata Portfolio</title>
+<meta name="description" content="Tim Pata is an MBA student in applied AI and business analytics at Quinnipiac University who builds databases, dashboards and workflows.">
+<script>
+/* Decide between the 3D room and the simple view before the first paint. */
+(function () {
+  var d = document.documentElement;
+  d.classList.add('js');
+  var pref = null;
+  try { pref = window.localStorage.getItem('tp-view'); } catch (e) { pref = null; }
+  var can3d = !!(window.CSS && CSS.supports && CSS.supports('transform-style', 'preserve-3d'));
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var askedSimple = window.location.hash === '#simple';
+  // The 3D room is the default on every device. The simple view opens first only for visitors
+  // who picked it last time, who have asked their device to reduce motion, or who used #simple.
+  var room = can3d && !askedSimple && (pref === 'room' || (pref !== 'simple' && !calm));
+  if (room) { d.classList.add('room-on'); }
+  if (!can3d) { d.classList.add('no-3d'); }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- The 3D room. It is scenery: every destination in it is also a button in the navigation. -->
+<div class="room" id="room" aria-hidden="true">
+  <div class="tilt" id="tilt">
+    <div class="world" id="world">
+      <!-- Surfaces are drawn small and scaled up 4x, which keeps the room light on memory. -->
+      <div class="floor"><div class="spot"></div></div>
+      <div class="ceiling"></div>
+      <div class="wall wall-n" data-go="projects"></div>
+      <div class="wall wall-e">
+        <div class="wall-zone wall-zone-a" data-go="side"></div>
+        <div class="wall-zone wall-zone-b" data-go="experience"></div>
+      </div>
+      <div class="wall wall-s" data-go="contact"></div>
+      <div class="wall wall-w">
+        <div class="wall-zone wall-zone-a" data-go="about"></div>
+        <div class="wall-zone wall-zone-b" data-go="skills"></div>
+      </div>
+
+      <!-- What hangs on each wall. -->
+      <div class="wc wc-n">
+        <p class="wall-title">Projects</p>
+        <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -330px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="#2F6BFF"><rect x="52" y="104" width="34" height="58" rx="5"/><rect x="100" y="78" width="34" height="84" rx="5"/><rect x="148" y="118" width="34" height="44" rx="5"/><rect x="196" y="56" width="34" height="106" rx="5" fill="#7DB8FF"/><rect x="244" y="92" width="34" height="70" rx="5"/></g><path d="M52 70 L117 44 L165 82 L213 28 L261 52" fill="none" stroke="#EEF3FB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g><rect x="318" y="40" width="96" height="24" rx="12" fill="#5FD3A0"/><rect x="318" y="76" width="96" height="24" rx="12" fill="#F2C15C"/><rect x="318" y="112" width="96" height="24" rx="12" fill="#FF8296"/></g></svg>
+          <span class="screen-name">Supplier risk system</span>
+          <span class="screen-sub">Capstone for ASML</span>
+        </button>
+        <button class="screen" type="button" tabindex="-1" data-project="housing" style="--lx: 330px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="none" stroke="#EEF3FB" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M58 104 L112 58 L166 104"/><path d="M72 94 V146 H152 V94"/><path d="M102 146 V116 H122 V146"/></g><rect x="212" y="54" width="200" height="22" rx="11" fill="#7DB8FF"/><rect x="212" y="90" width="150" height="22" rx="11" fill="#4C8DFF"/><rect x="212" y="126" width="104" height="22" rx="11" fill="#2F6BFF"/></svg>
+          <span class="screen-name">Veterans' housing app</span>
+          <span class="screen-sub">Scrum team project</span>
+        </button>
+      </div>
+      <div class="wc wc-e">
+        <p class="wall-title" data-part="side" style="--lx: -380px">Side projects</p>
+        <button class="screen" data-part="side" type="button" tabindex="-1" data-project="game" style="--lx: -620px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g transform="translate(-10 -6)" stroke="#02060F" stroke-width="1.5" stroke-linejoin="round"><g><path d="M200 112 L240 92 L280 112 L240 132Z" fill="#9CC2FF"/><path d="M200 112 V146 L240 166 V132Z" fill="#2F6BFF"/><path d="M280 112 V146 L240 166 V132Z" fill="#1A45C8"/></g><g><path d="M160 92 L200 72 L240 92 L200 112Z" fill="#9CC2FF"/><path d="M160 92 V126 L200 146 V112Z" fill="#2F6BFF"/><path d="M240 92 V126 L200 146 V112Z" fill="#1A45C8"/></g><g><path d="M240 92 L280 72 L320 92 L280 112Z" fill="#9CC2FF"/><path d="M240 92 V126 L280 146 V112Z" fill="#2F6BFF"/><path d="M320 92 V126 L280 146 V112Z" fill="#1A45C8"/></g><g><path d="M200 58 L240 38 L280 58 L240 78Z" fill="#EEF3FB"/><path d="M200 58 V92 L240 112 V78Z" fill="#7DB8FF"/><path d="M280 58 V92 L240 112 V78Z" fill="#2F6BFF"/></g></g></svg>
+          <span class="screen-name">Roblox game</span>
+          <span class="screen-sub">Built with an AI partner</span>
+        </button>
+        <div class="screen screen-soon" data-part="side" style="--lx: -140px"><span>More builds on the way</span></div>
+        <p class="wall-title" data-part="experience" style="--lx: 480px">Experience</p>
+        <div class="wall-art pillars" data-part="experience" style="--lx: 480px">
+          <span style="--h: 150px">2021</span><span style="--h: 210px">2022</span><span style="--h: 280px">2024</span><span style="--h: 350px">2026</span>
+        </div>
+      </div>
+      <div class="wc wc-s">
+        <p class="wall-title">Contact</p>
+      </div>
+      <div class="wc wc-w">
+        <p class="wall-title" data-part="about" style="--lx: -480px">About</p>
+        <p class="wall-title" data-part="skills" style="--lx: 480px">Skills</p>
+      </div>
+    </div>
+  </div>
+  <div class="vignette"></div>
+</div>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#home" data-go="home">Tim Pata</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#home" data-go="home" class="nav-home"><span class="nav-label">Home</span></a>
+      <a href="#about" data-go="about"><span class="nav-label">About</span></a>
+      <a href="#projects" data-go="projects"><span class="nav-label">Projects</span></a>
+      <a href="#side" data-go="side"><span class="nav-label">Side projects</span></a>
+      <a href="#experience" data-go="experience"><span class="nav-label">Experience</span></a>
+      <a href="#skills" data-go="skills"><span class="nav-label">Skills</span></a>
+      <a href="#contact" data-go="contact"><span class="nav-label">Contact</span></a>
+    </nav>
+    <button class="view-toggle" id="viewToggle" type="button">3D room</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+</header>
+
+<button class="back-btn" id="backBtn" type="button">Back to all projects</button>
+
+<div class="picker" id="picker" role="group" aria-label="Choose a project">
+  <span class="picker-label">Pick a screen</span>
+  <button type="button" data-project="asml" data-home="projects">Supplier risk system</button>
+  <button type="button" data-project="housing" data-home="projects">Veterans' housing app</button>
+  <button type="button" data-project="game" data-home="side">Roblox game</button>
+</div>
+
+<main id="main">
+
+<section class="zone hero" id="home" data-zone="home">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Tim Pata</h1>
+      <p class="hero-lead">I'm finishing an MBA in applied AI and business analytics at Quinnipiac. I like taking messy information and turning it into something people can use.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact" data-go="contact">Get in touch</a>
+        <a class="btn btn-quiet" href="#projects" data-go="projects">See what I've built</a>
+      </div>
+      <p class="room-hint">Use the circles below to move around the room.</p>
+    </div>
+
+    <div class="find-me" aria-label="Featured links">
+      <a class="link-card" href="https://www.linkedin.com/in/timothypata/" target="_blank" rel="noopener">
+        <span class="cover" aria-hidden="true">
+          <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gLi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A6B"/><stop offset="1" stop-color="#02060F"/></linearGradient></defs>
+            <rect width="320" height="130" fill="url(#gLi)"/>
+            <g stroke="#6FB1FF" stroke-width="1.4" stroke-opacity="0.55" fill="none"><path d="M52 92 L118 46 L186 78 L250 34 L292 70"/><path d="M118 46 L96 108 L186 78 L226 112 L292 70"/><path d="M52 92 L96 108"/></g>
+            <g fill="#EEF3FB"><circle class="net-node" cx="52" cy="92" r="6"/><circle class="net-node" cx="96" cy="108" r="4.5"/><circle class="net-node" cx="186" cy="78" r="6.5"/><circle class="net-node" cx="250" cy="34" r="5"/><circle class="net-node" cx="226" cy="112" r="4"/><circle class="net-node" cx="292" cy="70" r="5.5"/></g>
+            <circle cx="118" cy="46" r="15" fill="#2F6BFF" stroke="#9CC2FF" stroke-width="2"/><circle cx="118" cy="42" r="4.6" fill="#fff"/><path d="M109 54a9 7.5 0 0 1 18 0z" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="link-text">
+          <span class="link-name">LinkedIn</span>
+          <span class="link-note">My work history, and the easiest way to message me.</span>
+          <span class="link-go">linkedin.com/in/timothypata</span>
+        </span>
+      </a>
+      <a class="link-card" href="https://github.com/TDP-dev" target="_blank" rel="noopener">
+        <span class="cover" aria-hidden="true">
+          <svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gGh" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A3A8F"/><stop offset="1" stop-color="#02060F"/></linearGradient></defs>
+            <rect width="320" height="130" fill="url(#gGh)"/>
+            <g fill="#6FB1FF"><rect x="24" y="22" width="14" height="14" rx="3" opacity=".18"/><rect x="44" y="22" width="14" height="14" rx="3" opacity=".5"/><rect x="64" y="22" width="14" height="14" rx="3" opacity=".25"/><rect x="84" y="22" width="14" height="14" rx="3" opacity=".8"/><rect x="104" y="22" width="14" height="14" rx="3" opacity=".35"/><rect x="24" y="42" width="14" height="14" rx="3" opacity=".6"/><rect x="44" y="42" width="14" height="14" rx="3" opacity=".2"/><rect x="64" y="42" width="14" height="14" rx="3" opacity=".9"/><rect x="84" y="42" width="14" height="14" rx="3" opacity=".3"/><rect x="104" y="42" width="14" height="14" rx="3" opacity=".55"/><rect x="24" y="62" width="14" height="14" rx="3" opacity=".3"/><rect x="44" y="62" width="14" height="14" rx="3" opacity=".75"/><rect x="64" y="62" width="14" height="14" rx="3" opacity=".4"/><rect x="84" y="62" width="14" height="14" rx="3" opacity=".15"/><rect x="104" y="62" width="14" height="14" rx="3" opacity=".95"/><rect x="24" y="82" width="14" height="14" rx="3" opacity=".85"/><rect x="44" y="82" width="14" height="14" rx="3" opacity=".3"/><rect x="64" y="82" width="14" height="14" rx="3" opacity=".6"/><rect x="84" y="82" width="14" height="14" rx="3" opacity=".45"/><rect x="104" y="82" width="14" height="14" rx="3" opacity=".2"/></g>
+            <g fill="none" stroke-width="3" stroke-linecap="round"><path d="M160 100 H296" stroke="#EEF3FB" stroke-opacity=".85"/><path class="branch" d="M190 100 C206 100 206 58 224 58 H262 C278 58 278 100 292 100" stroke="#6FB1FF"/><path class="branch" d="M224 58 C236 58 236 30 250 30 H286" stroke="#2F6BFF"/></g>
+            <g fill="#02060F" stroke="#EEF3FB" stroke-width="2.5"><circle cx="164" cy="100" r="6"/><circle cx="190" cy="100" r="6"/><circle cx="292" cy="100" r="6"/></g>
+            <g fill="#02060F" stroke="#6FB1FF" stroke-width="2.5"><circle cx="224" cy="58" r="6"/><circle cx="262" cy="58" r="6"/></g>
+            <circle cx="286" cy="30" r="6" fill="#2F6BFF" stroke="#9CC2FF" stroke-width="2.5"/>
+          </svg>
+        </span>
+        <span class="link-text">
+          <span class="link-name">GitHub</span>
+          <span class="link-note">Where my code lives. Public projects are landing here soon.</span>
+          <span class="link-go">github.com/TDP-dev</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="zone section panel-center" id="about" data-zone="about">
+  <div class="wrap">
+    <h2 class="section-title" tabindex="-1">About</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="about-lead">I make scattered information usable.</p>
+        <p>My degree is in computer information systems, and I'm now in the MBA year of Quinnipiac's accelerated 3+1 program, concentrating in applied AI and business analytics.</p>
+        <p>Alongside full-time study I run the database and website for a Connecticut company, and I spent last summer improving how a manufacturer documents its production work. I'm looking for roles in operations, analytics, project management and applied AI.</p>
+      </div>
+      <dl class="fact-list reveal">
+        <div><dt>Studying</dt><dd><strong>MBA, Applied AI and Business Analytics.</strong> Quinnipiac University, May 2027, on a merit scholarship.</dd></div>
+        <div><dt>Degree</dt><dd><strong>BS in Computer Information Systems,</strong> minor in Economics. 3.71 GPA, Dean's List.</dd></div>
+        <div><dt>Abroad</dt><dd><strong>University College Cork,</strong> Ireland. Spring 2025.</dd></div>
+        <div><dt>Certified</dt><dd><strong>Mendix Rapid Developer,</strong> 2025.</dd></div>
+        <div><dt>Leadership</dt><dd><strong>Captain, Quinnipiac Esports.</strong> Led the Overwatch team to the 2026 regional title.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="zone section" id="projects" data-zone="projects">
+  <div class="wrap">
+    <h2 class="section-title" tabindex="-1">Projects</h2>
+    <div class="project-list">
+
+      <article class="project project-wide reveal" id="project-asml" data-project="asml">
+        <div class="project-main">
+          <h3 tabindex="-1">Supplier risk system for ASML</h3>
+          <p class="meta">Senior capstone, spring 2026. Three-person team with a live client.</p>
+          <dl class="facts">
+            <div><dt>What it is</dt><dd>An AI-assisted risk system built for ASML, the semiconductor equipment maker. It replaces a patchwork of manual supplier checks with one automated workflow: a supplier submits a form, AI grades the answers into four risk tiers, and a live dashboard updates in about 30 seconds.</dd></div>
+            <div><dt>What I did</dt><dd>Co-built the automation that connects the form, the AI grading and the dashboard. Helped design the scoring logic, built the dashboard that scores 30 sample suppliers across three kinds of risk, mapped the full process across four roles, and worked directly with ASML's team to shape the requirements.</dd></div>
+            <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Power Automate</li><li class="chip">OpenAI</li><li class="chip">Microsoft Forms</li><li class="chip">Excel dashboards</li></ul></dd></div>
+            <div><dt>Links</dt><dd>The live demo is the replay on this page. The code belongs to the client project, so it is not public.</dd></div>
+          </dl>
+        </div>
+
+        <div class="demo" aria-label="Replay of the supplier risk workflow">
+          <div class="demo-top">
+            <p class="demo-title">Live demo</p>
+            <button class="btn btn-primary btn-small" id="demoRun" type="button">Send a sample supplier</button>
+          </div>
+          <ol class="pipe" id="pipe">
+            <li class="pipe-step"><span class="pipe-name">Supplier form</span><span class="pipe-note">Answers submitted</span></li>
+            <li class="pipe-step"><span class="pipe-name">Automated flow</span><span class="pipe-note">Answers passed on</span></li>
+            <li class="pipe-step"><span class="pipe-name">AI grading</span><span class="pipe-note">Risk scored 1 to 5</span></li>
+            <li class="pipe-step"><span class="pipe-name">Dashboard</span><span class="pipe-note">Tier appears</span></li>
+          </ol>
+          <div class="pipe-track" aria-hidden="true"><span></span></div>
+          <p class="demo-status" id="demoStatus" aria-live="polite">Three suppliers scored so far. Send another to watch it move through.</p>
+          <div class="tiers" id="tierCounts">
+            <span class="tier tier-low"><b data-count="low">1</b> Low</span>
+            <span class="tier tier-mod"><b data-count="mod">1</b> Moderate</span>
+            <span class="tier tier-high"><b data-count="high">1</b> High</span>
+            <span class="tier tier-crit"><b data-count="crit">0</b> Critical</span>
+          </div>
+          <div class="table-scroll">
+            <table class="board">
+              <thead><tr><th scope="col">Supplier</th><th scope="col">Overall</th><th scope="col">ESG</th><th scope="col">Operational</th><th scope="col">Tier</th></tr></thead>
+              <tbody id="boardBody">
+                <tr><td>Brightline Coatings</td><td>2</td><td>4</td><td>3</td><td><span class="tier tier-high">High</span></td></tr>
+                <tr><td>Halden Precision</td><td>3</td><td>2</td><td>3</td><td><span class="tier tier-mod">Moderate</span></td></tr>
+                <tr><td>Northgate Optics</td><td>2</td><td>1</td><td>2</td><td><span class="tier tier-low">Low</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="demo-note">A simplified replay with invented suppliers, where the tier is the highest of the three scores. The real prototype ran on Microsoft Forms, Power Automate, OpenAI and Excel.</p>
+        </div>
+      </article>
+
+      <article class="project project-row reveal" id="project-housing" data-project="housing">
+        <span class="cover cover-wide" aria-hidden="true">
+          <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gVet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2F78"/><stop offset="1" stop-color="#02060F"/></linearGradient></defs>
+            <rect width="480" height="170" fill="url(#gVet)"/>
+            <g fill="none" stroke="#EEF3FB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M66 92 L116 50 L166 92"/><path d="M78 84 V132 H154 V84"/><path d="M106 132 V104 H126 V132"/></g>
+            <rect x="214" y="46" width="220" height="20" rx="10" fill="#6FB1FF"/><rect x="214" y="78" width="170" height="20" rx="10" fill="#4C8DFF"/><rect x="214" y="110" width="118" height="20" rx="10" fill="#2F6BFF"/>
+          </svg>
+        </span>
+        <h3 tabindex="-1">Affordable housing app for a veterans' charity</h3>
+        <p class="meta">IT Project Management course, fall 2025. Five-person Scrum team.</p>
+        <dl class="facts">
+          <div><dt>What it is</dt><dd>A working web application for a veterans' affordable-housing charity, delivered in three sprints by a five-person Scrum team with a Scrum Master, a Product Owner and story-pointed work.</dd></div>
+          <div><dt>What I did</dt><dd>Developed core pages and features: the charity's service pages, a donation tracker, a login page and an upcoming-events page. When version conflicts forced the team to restart twice, I helped set the commit routine that got the project moving again.</dd></div>
+          <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Mendix</li><li class="chip">Scrum</li><li class="chip">Three sprints</li></ul></dd></div>
+          <div><dt>Links</dt><dd>A class project, so it is not hosted publicly. I'm happy to walk through it.</dd></div>
+        </dl>
+      </article>
+
+
+    </div>
+  </div>
+</section>
+
+<section class="zone section" id="side" data-zone="side">
+  <div class="wrap">
+    <h2 class="section-title" tabindex="-1">Side projects</h2>
+    <p class="section-note">Things I build for fun and to learn. More are on the way.</p>
+    <div class="project-list">
+      <article class="project project-row reveal" id="project-game" data-project="game">
+        <span class="cover cover-wide" aria-hidden="true">
+          <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gGame" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A3A8F"/><stop offset="1" stop-color="#02060F"/></linearGradient></defs>
+            <rect width="480" height="170" fill="url(#gGame)"/>
+            <g transform="translate(0 -17)" stroke="#02060F" stroke-width="1.5" stroke-linejoin="round"><g><path d="M200 112 L240 92 L280 112 L240 132Z" fill="#9CC2FF"/><path d="M200 112 V146 L240 166 V132Z" fill="#2F6BFF"/><path d="M280 112 V146 L240 166 V132Z" fill="#1A45C8"/></g><g><path d="M160 92 L200 72 L240 92 L200 112Z" fill="#9CC2FF"/><path d="M160 92 V126 L200 146 V112Z" fill="#2F6BFF"/><path d="M240 92 V126 L200 146 V112Z" fill="#1A45C8"/></g><g><path d="M240 92 L280 72 L320 92 L280 112Z" fill="#9CC2FF"/><path d="M240 92 V126 L280 146 V112Z" fill="#2F6BFF"/><path d="M320 92 V126 L280 146 V112Z" fill="#1A45C8"/></g><g><path d="M200 58 L240 38 L280 58 L240 78Z" fill="#EEF3FB"/><path d="M200 58 V92 L240 112 V78Z" fill="#6FB1FF"/><path d="M280 58 V92 L240 112 V78Z" fill="#2F6BFF"/></g></g>
+          </svg>
+        </span>
+        <h3 tabindex="-1">A Roblox game, built with an AI coding partner</h3>
+        <p class="meta">Personal project, fall 2026 to now. In development.</p>
+        <dl class="facts">
+          <div><dt>What it is</dt><dd>A full Roblox game I'm designing and building on my own, written in Luau and heading toward public release.</dd></div>
+          <div><dt>What I did</dt><dd>All of it: game design, scripting and project setup, with Claude Code as an AI development partner. The code is managed in GitHub across nearly 100 commits, with a professional toolchain (Rojo, linting, formatting) keeping it in sync with Roblox Studio.</dd></div>
+          <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Luau</li><li class="chip">Claude Code</li><li class="chip">GitHub</li><li class="chip">Rojo</li></ul></dd></div>
+          <div><dt>Links</dt><dd>Private until release. Code and a play link will go here once it is out.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="zone section" id="experience" data-zone="experience">
+  <div class="wrap">
+    <h2 class="section-title" tabindex="-1">Experience</h2>
+    <ol class="timeline" id="timeline">
+      <li class="job reveal">
+        <div class="job-when">Feb 2024 to now</div>
+        <div class="job-body">
+          <h3>Operations and Web Systems Coordinator</h3>
+          <p class="job-where">Design Specialties, North Haven, CT. Part-time, alongside full-time study.</p>
+          <ul class="points">
+            <li>Run the company's central Airtable database: thousands of customers and tens of thousands of quotes, invoices and sample requests.</li>
+            <li>Built the company's sales reporting, tracking profit and revenue by week, month and year, company-wide and per salesperson.</li>
+            <li>Created the product demand reports the COO uses to decide what to stock and reorder.</li>
+            <li>Automated data entry on every quote, invoice and sample form, so customer and product details fill themselves in.</li>
+            <li>Manage the company website and secured it against spam and bots.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="job-when">Summer 2026</div>
+        <div class="job-body">
+          <h3>Manufacturing Operations Intern</h3>
+          <p class="job-where">The Rogers Manufacturing Company, Rockfall, CT</p>
+          <ul class="points">
+            <li>Redesigned the plant's work instructions. Every color variant of a product carried its own near-identical document, so I consolidated them into one standard per process. Operations management adopted it for all future products.</li>
+            <li>Introduced a photo-based step format that makes instructions clear to a multilingual workforce.</li>
+            <li>Built production data checks in the Tulip platform to verify quality on the shop floor.</li>
+            <li>Worked alongside operations management every day on production support, cycle-time verification and labeling.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="job-when">Summer 2022</div>
+        <div class="job-body">
+          <h3>Application Development Volunteer</h3>
+          <p class="job-where">Hartford HealthCare, remote</p>
+          <ul class="points">
+            <li>Built a check-in and hour-tracking app for the volunteer program, working one-on-one with a staff developer as a two-person team.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job reveal">
+        <div class="job-when">2021 to 2023</div>
+        <div class="job-body">
+          <h3>Crew Member</h3>
+          <p class="job-where">Dunkin', Durham, CT. Weekends during high school.</p>
+          <ul class="points">
+            <li>Trusted to run the store alone during slower hours, help train new hires, and balance the cash drawer at the end of every shift.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="zone section panel-center" id="skills" data-zone="skills">
+  <div class="wrap">
+    <h2 class="section-title" tabindex="-1">Skills</h2>
+    <dl class="skill-table reveal">
+      <div class="skill-row"><dt>Databases</dt><dd><ul class="chips"><li class="chip">Airtable</li><li class="chip">SQL Server</li><li class="chip">SQL</li><li class="chip">Microsoft Access</li><li class="chip">Tulip</li></ul></dd></div>
+      <div class="skill-row"><dt>Analytics</dt><dd><ul class="chips"><li class="chip">Google Analytics</li><li class="chip">Web analytics</li><li class="chip">Excel modeling</li><li class="chip">Pivot tables</li><li class="chip">Sales dashboards</li><li class="chip">Python</li></ul></dd></div>
+      <div class="skill-row"><dt>AI and automation</dt><dd><ul class="chips"><li class="chip">Claude Code</li><li class="chip">Codex</li><li class="chip">Copilot</li><li class="chip">OpenAI-based scoring</li><li class="chip">Power Automate</li><li class="chip">Microsoft Forms</li></ul></dd></div>
+      <div class="skill-row"><dt>Project management</dt><dd><ul class="chips"><li class="chip">Scrum and Agile</li><li class="chip">Roadmaps</li><li class="chip">Process mapping</li><li class="chip">Systems analysis</li><li class="chip">Work instructions</li><li class="chip">Visio</li></ul></dd></div>
+      <div class="skill-row"><dt>Web and code</dt><dd><ul class="chips"><li class="chip">HTML</li><li class="chip">CSS</li><li class="chip">JavaScript</li><li class="chip">Luau</li><li class="chip">Mendix</li><li class="chip">Joomla</li><li class="chip">GitHub</li><li class="chip">Rojo</li></ul></dd></div>
+      <div class="skill-row"><dt>Design and office</dt><dd><ul class="chips"><li class="chip">Microsoft Office</li><li class="chip">Adobe Creative Cloud</li><li class="chip">Pixlr</li></ul></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="zone section contact panel-center" id="contact" data-zone="contact">
+  <div class="wrap contact-inner">
+    <h2 class="contact-title" tabindex="-1">Let's talk.</h2>
+    <p class="contact-lead">I'm looking for roles in operations, analytics, project management and applied AI. Email is the fastest way to reach me.</p>
+    <div class="contact-row">
+      <a class="contact-mail" href="mailto:tdpata@quinnipiac.edu" id="mailText">tdpata@quinnipiac.edu</a>
+      <button class="btn btn-primary" id="copyMail" type="button">Copy email</button>
+    </div>
+    <div class="contact-links">
+      <a class="btn btn-quiet" href="https://www.linkedin.com/in/timothypata/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-quiet" href="https://github.com/TDP-dev" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>Built with HTML, CSS and JavaScript.</p>
+    <p>Tim Pata, 2026</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
