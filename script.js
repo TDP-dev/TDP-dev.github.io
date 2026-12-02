@@ -40,7 +40,8 @@
     risk:    { zone: 'projects', at: -182 },
     sales:   { zone: 'projects', at: 182 },
     housing: { zone: 'projects', at: 546 },
-    game:    { zone: 'side', at: -620 }
+    game:    { zone: 'side', at: -620 },
+    planner: { zone: 'side', at: -140 }
   };
 
   var current = { zone: 'home', project: null };

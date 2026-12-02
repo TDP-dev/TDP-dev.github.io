@@ -83,7 +83,11 @@
           <span class="screen-name">Roblox game</span>
           <span class="screen-sub">Built with an AI partner</span>
         </button>
-        <div class="screen screen-soon" data-part="side" style="--lx: -140px"><span>More builds on the way</span></div>
+        <button class="screen" data-part="side" type="button" tabindex="-1" data-project="planner" style="--lx: -140px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><rect x="34" y="28" width="392" height="138" rx="12" fill="none" stroke="#7DB8FF" stroke-width="3"/><rect x="149" y="30" width="50" height="134" fill="#2F6BFF" fill-opacity="0.28"/><line x1="90" y1="30" x2="90" y2="164" stroke="#2A4C8F" stroke-width="2"/><line x1="146" y1="30" x2="146" y2="164" stroke="#2A4C8F" stroke-width="2"/><line x1="202" y1="30" x2="202" y2="164" stroke="#2A4C8F" stroke-width="2"/><line x1="258" y1="30" x2="258" y2="164" stroke="#2A4C8F" stroke-width="2"/><line x1="314" y1="30" x2="314" y2="164" stroke="#2A4C8F" stroke-width="2"/><line x1="370" y1="30" x2="370" y2="164" stroke="#2A4C8F" stroke-width="2"/><rect x="41" y="42" width="42" height="34" rx="5" fill="#4C8DFF"/><rect x="41" y="68" width="42" height="22" rx="5" fill="#7DB8FF"/><rect x="97" y="42" width="42" height="22" rx="5" fill="#E76624"/><rect x="97" y="68" width="42" height="34" rx="5" fill="#4C8DFF"/><rect x="153" y="42" width="42" height="28" rx="5" fill="#00A888"/><rect x="153" y="74" width="42" height="22" rx="5" fill="#9887EF"/><rect x="153" y="100" width="42" height="26" rx="5" fill="#4C8DFF"/><rect x="209" y="42" width="42" height="22" rx="5" fill="#7DB8FF"/><rect x="209" y="68" width="42" height="30" rx="5" fill="#E76624"/><rect x="265" y="42" width="42" height="36" rx="5" fill="#4C8DFF"/><rect x="321" y="42" width="42" height="22" rx="5" fill="#00A888"/><rect x="377" y="42" width="42" height="26" rx="5" fill="#9887EF"/><rect x="377" y="72" width="42" height="22" rx="5" fill="#7DB8FF"/></svg>
+          <span class="screen-name">Week planner</span>
+          <span class="screen-sub">HTML, CSS, JavaScript</span>
+        </button>
         <p class="wall-title" data-part="experience" style="--lx: 480px">Experience</p>
         <div class="wall-art pillars" data-part="experience" style="--lx: 480px">
           <span style="--h: 150px">2021</span><span style="--h: 210px">2022</span><span style="--h: 280px">2024</span><span style="--h: 350px">2026</span>
@@ -127,6 +131,7 @@
   <button type="button" data-project="sales" data-home="projects">Sales dashboard</button>
   <button type="button" data-project="housing" data-home="projects">Veterans' housing app</button>
   <button type="button" data-project="game" data-home="side">Roblox game</button>
+  <button type="button" data-project="planner" data-home="side">Week planner</button>
 </div>
 
 <main id="main">
@@ -323,7 +328,7 @@
 <section class="zone section" id="side" data-zone="side">
   <div class="wrap">
     <h2 class="section-title" tabindex="-1">Side projects</h2>
-    <p class="section-note">Things I build for fun and to learn. More are on the way.</p>
+    <p class="section-note">Things I build for fun and to learn.</p>
     <div class="project-list">
       <article class="project project-row reveal" id="project-game" data-project="game">
         <span class="cover cover-wide" aria-hidden="true">
@@ -340,6 +345,22 @@
           <div><dt>What I did</dt><dd>All of it: game design, scripting and project setup, with Claude Code as an AI development partner. The code is managed in GitHub across nearly 100 commits, with a professional toolchain (Rojo, linting, formatting) keeping it in sync with Roblox Studio.</dd></div>
           <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Luau</li><li class="chip">Claude Code</li><li class="chip">GitHub</li><li class="chip">Rojo</li></ul></dd></div>
           <div><dt>Links</dt><dd>Private until release. Code and a play link will go here once it is out.</dd></div>
+        </dl>
+      </article>
+      <article class="project project-row reveal" id="project-planner" data-project="planner">
+        <span class="cover cover-wide" aria-hidden="true">
+          <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gPlan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A3A8F"/><stop offset="1" stop-color="#02060F"/></linearGradient></defs>
+            <rect width="480" height="170" fill="url(#gPlan)"/><rect x="44" y="16" width="392" height="138" rx="12" fill="none" stroke="#7DB8FF" stroke-width="3"/><rect x="159" y="18" width="50" height="134" fill="#2F6BFF" fill-opacity="0.28"/><line x1="100" y1="18" x2="100" y2="152" stroke="#2A4C8F" stroke-width="2"/><line x1="156" y1="18" x2="156" y2="152" stroke="#2A4C8F" stroke-width="2"/><line x1="212" y1="18" x2="212" y2="152" stroke="#2A4C8F" stroke-width="2"/><line x1="268" y1="18" x2="268" y2="152" stroke="#2A4C8F" stroke-width="2"/><line x1="324" y1="18" x2="324" y2="152" stroke="#2A4C8F" stroke-width="2"/><line x1="380" y1="18" x2="380" y2="152" stroke="#2A4C8F" stroke-width="2"/><rect x="51" y="30" width="42" height="34" rx="5" fill="#4C8DFF"/><rect x="51" y="56" width="42" height="22" rx="5" fill="#7DB8FF"/><rect x="107" y="30" width="42" height="22" rx="5" fill="#E76624"/><rect x="107" y="56" width="42" height="34" rx="5" fill="#4C8DFF"/><rect x="163" y="30" width="42" height="28" rx="5" fill="#00A888"/><rect x="163" y="62" width="42" height="22" rx="5" fill="#9887EF"/><rect x="163" y="88" width="42" height="26" rx="5" fill="#4C8DFF"/><rect x="219" y="30" width="42" height="22" rx="5" fill="#7DB8FF"/><rect x="219" y="56" width="42" height="30" rx="5" fill="#E76624"/><rect x="275" y="30" width="42" height="36" rx="5" fill="#4C8DFF"/><rect x="331" y="30" width="42" height="22" rx="5" fill="#00A888"/><rect x="387" y="30" width="42" height="26" rx="5" fill="#9887EF"/><rect x="387" y="60" width="42" height="22" rx="5" fill="#7DB8FF"/>
+          </svg>
+        </span>
+        <h3 tabindex="-1">Week planner</h3>
+        <p class="meta">Personal project, December 2026. Built with Claude as a coding partner.</p>
+        <dl class="facts">
+          <div><dt>What it is</dt><dd>A week planner that runs in the browser. I made one a while back and lost the files, so this is the rebuild. Add tasks, tick them off, drag them to another day, and it remembers your week without an account.</dd></div>
+          <div><dt>How it works</dt><dd>The rules for dates, sorting and rolling unfinished tasks over to today are kept apart from the page code, so they can be tested on their own. It shows a full week on a computer and one day at a time on a phone.</dd></div>
+          <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">HTML</li><li class="chip">CSS</li><li class="chip">JavaScript</li><li class="chip">Unit tests</li></ul></dd></div>
+          <div><dt>Links</dt><dd class="project-actions"><a class="btn btn-primary btn-small" href="https://tdp-dev.github.io/week-planner/" data-enter="planner">View the week planner project</a><a href="https://github.com/TDP-dev/week-planner" target="_blank" rel="noopener">Code on GitHub</a></dd></div>
         </dl>
       </article>
     </div>
