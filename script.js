@@ -1,9 +1,9 @@
-/* Tim Pata portfolio
-   1. Switching between the 3D room and the simple view
-   2. The room: camera, focus and controls
-   3. The simple view: scroll progress, current section, timeline, reveals
-   4. Supplier risk replay
-   5. Copy email button */
+/* Portfolio site script. What's in here:
+   1. switching between the 3D room and the simple view
+   2. the room (camera, focus, nav)
+   3. simple view stuff (scroll bar, current section, timeline)
+   4. the supplier risk demo
+   5. copy email button */
 
 (function () {
   'use strict';
@@ -33,8 +33,8 @@
     home: [0, 0], projects: [0, -640], side: [640, -380], experience: [640, 480],
     contact: [0, 640], about: [-640, 480], skills: [-640, -480]
   };
-  /* Each project screen: which section it belongs to, and how far along its wall it hangs
-     (measured from the middle of the wall, matching --lx in index.html). */
+  // Which wall each project screen is on and how far along it.
+  // "at" has to match the --lx value in index.html or the camera looks at the wrong spot.
   var PROJECTS = {
     asml:    { zone: 'projects', at: -490 },
     sales:   { zone: 'projects', at: 0 },
@@ -47,14 +47,13 @@
 
   function isNarrow() { return window.innerWidth < 900; }
 
-  /* Where the camera stands for each stop. The room is 2000 wide, 2000 deep and 900 tall,
-     measured from its center. On wide screens the camera stands a little to the right of
-     what it is looking at, which leaves the right side of the screen free for the panel. */
-  /* The camera always stays at the same eye level as the Home view (y = 0), so moving between
-     walls is a level turn and glide. Wall titles hang near the top of each wall; on short, wide
-     screens the camera simply stands a little further back so the title still fits. */
+  /* Camera position for each section. The room is 2000 x 2000 and 900 tall, with 0,0,0 in
+     the middle. On big screens the camera sits a bit to the right of what it's looking at
+     so the text panel has room on the right. */
+  /* Keep y at 0 so every view is at the same height as Home (it looked off when the side
+     views sat lower). On short screens the camera backs up instead so the title still fits. */
   function distanceFor(base) {
-    // 84px keeps the title clear of the top bar, with room for the slight mouse tilt.
+    // 84px = space for the top bar plus a little extra, since the mouse tilt moves things.
     var needed = 430 * perspective() / Math.max(120, window.innerHeight / 2 - 84);
     return Math.min(1800, Math.max(base, Math.round(needed)));
   }
@@ -64,7 +63,7 @@
     if (project) {
       var at = PROJECTS[project].at;
       if (PROJECTS[project].zone === 'side') {
-        // Screens on the right-hand wall: the camera faces east and stands back along x.
+        // right wall, so turn 90 degrees and back up along x
         return narrow
           ? { x: 150, y: 250, z: at, yaw: 90, dist: 850 }
           : { x: 200, y: 0, z: at + 265, yaw: 90, dist: 800 };
@@ -74,8 +73,7 @@
         : { x: at + 265, y: 0, z: -200, yaw: 0, dist: 800 };
     }
     if (narrow) {
-      // Phones use a simpler room: the camera drops just enough to put the wall's title
-      // below the top bar, so the wall shows above the content sheet.
+      // Phones: lower the camera just enough that the wall title sits under the top bar.
       var phoneScale = perspective() / 1000;
       var drop = Math.max(0, Math.min(330, Math.round((window.innerHeight / 2 - 84) / phoneScale - 430)));
       switch (zone) {
@@ -92,10 +90,10 @@
     var dp = distanceFor(1150);
     switch (zone) {
       case 'projects':   return { x: 0, y: 0, z: dp - 1000, yaw: 0, dist: dp };
-      // Experience stands a little to the right of its wall art, leaving room for the side panel.
+      // shifted over a bit so the side panel doesn't cover the wall art
       case 'side':       return { x: 1000 - dp, y: 0, z: -380, yaw: 90, dist: dp };
       case 'experience': return { x: 1000 - d, y: 0, z: 780, yaw: 90, dist: d };
-      // About, Skills and Contact face their wall head-on, with the panel in the middle of the screen.
+      // these three look straight at the wall, panel goes in the middle
       case 'skills':     return { x: d - 1000, y: 0, z: -480, yaw: -90, dist: d };
       case 'about':      return { x: d - 1000, y: 0, z: 480, yaw: -90, dist: d };
       case 'contact':    return { x: 0, y: 0, z: 1000 - d, yaw: 180, dist: d };
@@ -109,7 +107,7 @@
 
   function moveCamera(cam, instant) {
     var p = perspective();
-    // Turn the short way round instead of spinning past three walls.
+    // take the short way around, otherwise it spins 270 degrees sometimes
     var turn = ((cam.yaw - yawNow) % 360 + 540) % 360 - 180;
     yawNow += turn;
     room.style.setProperty('--persp', p + 'px');
@@ -123,8 +121,8 @@
     }
   }
 
-  /* About, Skills and Contact open in the middle of the screen, just under the wall's title.
-     If the screen is too short for that, the panel slides up over the title and shows its own. */
+  /* About, Skills and Contact panels go right under the wall title. If the screen is too
+     short for that, the panel moves up over the title and shows its own heading. */
   function placeCenterPanel(zone, cam) {
     var panel = $('#' + zone);
     root.classList.remove('wall-title-hidden');
@@ -135,7 +133,7 @@
     var floor = window.innerHeight - navSpace;
     var top = Math.round(titleBottom + 18);
     if (top + panel.scrollHeight + 2 > floor) {
-      // Show the panel's own heading first, then measure again with it in place.
+      // add the heading first, THEN measure. Doing it the other way round clipped the panel.
       root.classList.add('wall-title-hidden');
       top = Math.max(70, floor - panel.scrollHeight - 2);
     }
@@ -156,7 +154,7 @@
     if (project) { root.setAttribute('data-project', project); } else { root.removeAttribute('data-project'); }
 
     var spot = SPOT_FOR[zone];
-    // The floor is drawn at quarter size, so its light moves a quarter of the distance.
+    // floor is drawn at 1/4 size, so divide by 4
     room.style.setProperty('--spot-x', (spot[0] / 4) + 'px');
     room.style.setProperty('--spot-y', (spot[1] / 4) + 'px');
 
@@ -172,7 +170,7 @@
       var name = a.getAttribute('data-go');
       var here = name === zone;
       a.classList.toggle('is-current', here);
-      // The circle for the section you are in becomes a back arrow.
+      // the circle for the section you're in turns into the Back button
       if (here && name !== 'home') { a.setAttribute('aria-label', 'Back to home'); }
       else { a.removeAttribute('aria-label'); }
     });
@@ -203,7 +201,7 @@
     else { go('home'); }
   }
 
-  // One click handler for everything that moves the camera or scrolls the simple view.
+  // one click handler for all the nav (works for both views)
   document.addEventListener('click', function (event) {
     var projectBtn = event.target.closest('button[data-project]');
     if (projectBtn) {
@@ -240,7 +238,7 @@
     go(ZONE_ORDER[index], null, { focus: false });
   });
 
-  // A slight head movement that follows the mouse, on devices that have one.
+  // small tilt that follows the mouse (skipped on touch screens)
   var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (canHover && !reduceMotion) {
     var tiltQueued = false;
@@ -254,7 +252,7 @@
       tiltQueued = true;
       window.requestAnimationFrame(function () {
         tiltQueued = false;
-        // Set the transform straight on the one element, so the browser has nothing else to restyle.
+        // set it directly on the element instead of through a CSS variable, less work for the browser
         tiltEl.style.transform = 'translateZ(' + perspNow + 'px) rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg) translateZ(' + (-perspNow) + 'px)';
       });
     });
@@ -268,8 +266,8 @@
   });
 
   /* ---------- Room details ----------
-     The decorative parts of the room are built here so index.html stays short.
-     Styles for each piece are in room.css under "Room details". */
+     The decorations get built here so index.html isn't full of empty divs.
+     Their styles are in room.css under "Room details". */
 
   function piece(className, vars) {
     var node = document.createElement(className === 'i' ? 'i' : 'div');
@@ -301,7 +299,7 @@
       world.appendChild(wall);
     });
 
-    // Floor: emblem, a slowly turning ring, and a lane with a landing pad for each section.
+    // floor: emblem, the turning ring, and a lane + pad for each section
     var floor = piece('dc dc-floor');
     var emblem = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     emblem.setAttribute('class', 'emblem');
@@ -313,7 +311,7 @@
       '<circle r="14" fill="#EEF3FB"/>';
     floor.appendChild(emblem);
     floor.appendChild(piece('emblem-spin'));
-    // Where each section's wall meets the floor (x across the room, y toward the back).
+    // where each section meets the floor (x = across the room, y = toward the back)
     var stops = { projects: [0, -930], contact: [0, 930], skills: [-930, -480], about: [-930, 480], side: [930, -380], experience: [930, 480] };
     Object.keys(stops).forEach(function (zone) {
       var x = stops[zone][0];
@@ -326,13 +324,13 @@
     });
     world.appendChild(floor);
 
-    // Ceiling halo.
+    // ceiling halo
     var ceiling = piece('dc dc-ceil');
     ceiling.appendChild(piece('halo'));
     ceiling.appendChild(piece('halo-inner'));
     world.appendChild(ceiling);
 
-    // A floating cube in each front corner, tucked clear of the screens and panels.
+    // floating cubes in the front corners, out of the way of the screens
     [[-925, -925], [925, -925]].forEach(function (corner, n) {
       var beacon = piece('beacon', { '--bx': corner[0] + 'px', '--by': '-30px', '--bz': corner[1] + 'px' });
       var cube = piece('cube', { '--delay': (n * -9) + 's' });
@@ -355,7 +353,7 @@
     if (!wantRoom) { root.classList.remove('wall-title-hidden'); }
     labelToggle();
     if (remember) {
-      try { window.localStorage.setItem('tp-view', wantRoom ? 'room' : 'simple'); } catch (e) { /* optional */ }
+      try { window.localStorage.setItem('tp-view', wantRoom ? 'room' : 'simple'); } catch (e) { /* fine if this fails, it just won't remember */ }
     }
     if (wantRoom) {
       buildRoomDetails();
@@ -373,8 +371,8 @@
     }
   }
 
-  /* If the first seconds in the room run slowly, switch off the decorative motion (flickers,
-     cubes, mouse tilt, frosted glass). The room looks the same, just stiller. */
+  /* Check the frame rate for the first couple of seconds. If it's slow, turn off the extra
+     motion (flickers, cubes, tilt, blur). Looks the same, just less going on. */
   function watchFrameRate() {
     if (reduceMotion || !window.requestAnimationFrame) { return; }
     var frames = 0;
@@ -399,7 +397,7 @@
     if (ZONE_ORDER.indexOf(startZone) > 0) {
       go(startZone, null, { instant: true });
     } else {
-      // Open with a short glide in from the back of the room.
+      // little glide in from the back when the page opens
       moveCamera({ x: 0, y: 0, z: 940, yaw: 0 }, true);
       window.requestAnimationFrame(function () {
         window.requestAnimationFrame(function () { go('home'); });

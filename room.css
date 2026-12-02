@@ -1,11 +1,10 @@
-/* Tim Pata portfolio: the 3D room.
-   Everything here only applies when <html> has the class "room-on".
-   The room is built from flat panels placed in 3D with CSS transforms, so there is no
-   library to download. Reading text always happens on flat panels in front of the room. */
+/* The 3D room. Nothing in here applies unless <html> has the class "room-on".
+   It's all flat divs moved around with CSS 3D transforms, no library.
+   Anything you actually read is on a flat panel in front of the room so it stays sharp. */
 
 html.room-on,
 html.room-on body { height: 100%; overflow: hidden; }
-/* How much room the navigation circles need at the bottom of the screen */
+/* space the nav circles take up at the bottom */
 html.room-on { --nav-space: 250px; }
 html.room-on body { background: #02040A; }
 
@@ -29,7 +28,7 @@ html.room-on .room {
   transform-style: preserve-3d;
 }
 
-/* A small head movement that follows the mouse */
+/* mouse tilt */
 .tilt {
   left: 50%;
   top: 50%;
@@ -37,7 +36,7 @@ html.room-on .room {
   transition: transform 0.7s ease-out;
 }
 
-/* The camera: script.js sets this element's transform to move around */
+/* the "camera". script.js moves this element around */
 .world {
   left: 0;
   top: 0;
@@ -45,9 +44,9 @@ html.room-on .room {
 }
 .world.no-glide { transition: none; }
 
-/* Surfaces: each one is drawn at a quarter of its real size and scaled up 4x, so the browser
-   has very little to paint. They are a hair smaller than the room (498 instead of 500) so
-   that no surface cuts through another, which keeps browsers from mis-drawing them. */
+/* Walls, floor and ceiling. Each one is drawn at 1/4 size and scaled up 4x.
+   Chrome kept dropping walls at certain camera angles when they were full size.
+   They're also 498 instead of 500 so no two surfaces touch, which was the other half of that bug. */
 .wall {
   position: absolute;
   left: -249px;
@@ -72,7 +71,7 @@ html.room-on .room {
 .wall-zone-a { left: 0; }
 .wall-zone-b { left: 50%; }
 
-/* Lighting: a dark sheet over each wall that lifts when the wall is in focus */
+/* lighting: every wall has a dark overlay that fades out when you're looking at it */
 .wall::after {
   content: "";
   position: absolute;
@@ -120,7 +119,7 @@ html[data-wall="w"] .wall-w::after { opacity: 0; }
 html[data-project] .floor,
 html[data-project] .ceiling { opacity: 0.45; }
 
-/* A pool of light on the floor that travels to whichever wall is in focus */
+/* glow on the floor that slides over to the wall you're looking at */
 .spot {
   position: absolute;
   left: 50%;
@@ -142,10 +141,9 @@ html[data-project] .ceiling { opacity: 0.45; }
 }
 
 /* ---------- Room details ----------
-   Flat details that sit a hair in front of each surface: light strips, corner columns,
-   data fins, a floor emblem with a lane to every section, and a ceiling halo.
-   script.js builds these, so index.html stays short. Nothing here cuts through a wall,
-   floor or ceiling, and all of it steps back when you focus on a section. */
+   Decorations: light strips, corner columns, the bar stacks, floor emblem and lanes,
+   ceiling halo. script.js creates the elements. Everything sits just in front of its
+   surface (never through it) and dims when you focus on a section. */
 
 .dc {
   position: absolute;
@@ -165,7 +163,7 @@ html[data-project] .ceiling { opacity: 0.45; }
 
 .dc > * { position: absolute; will-change: transform; transition: opacity 0.9s ease; }
 
-/* Light strips along the top and bottom of every wall */
+/* light strips, top and bottom of each wall */
 .strip {
   left: -984px;
   width: 1968px;
@@ -175,7 +173,7 @@ html[data-project] .ceiling { opacity: 0.45; }
 .strip-top { top: -444px; opacity: 0.7; }
 .strip-base { top: 432px; }
 
-/* A column of light in every corner */
+/* corner columns */
 .column {
   top: -436px;
   width: 34px;
@@ -186,7 +184,7 @@ html[data-project] .ceiling { opacity: 0.45; }
 .column-l { left: -992px; }
 .column-r { left: 958px; }
 
-/* Data fins: stacks of bars that flank the front and back walls */
+/* stacks of bars on either side of the front and back walls */
 .fin {
   left: calc(var(--lx, 0px) - 80px);
   top: -250px;
@@ -205,7 +203,7 @@ html[data-project] .ceiling { opacity: 0.45; }
   animation-delay: calc(var(--i) * -0.37s);
 }
 
-/* A slim marker between the two halves of each side wall */
+/* divider between the two sections on each side wall */
 .divider {
   left: calc(var(--lx, 0px) - 4px);
   top: -300px;
@@ -215,7 +213,7 @@ html[data-project] .ceiling { opacity: 0.45; }
   background: linear-gradient(180deg, transparent, rgba(125, 184, 255, 0.75) 30%, rgba(125, 184, 255, 0.75) 70%, transparent);
 }
 
-/* Floor: an emblem in the middle with a lane of light out to each section */
+/* floor: emblem in the middle, lanes out to each section */
 .emblem { left: -330px; top: -330px; width: 660px; height: 660px; }
 .emblem-spin {
   left: -270px;
@@ -247,7 +245,7 @@ html[data-project] .ceiling { opacity: 0.45; }
   background: radial-gradient(closest-side, rgba(47, 107, 255, 0.45), transparent);
 }
 
-/* Ceiling: a halo over the middle of the room */
+/* ceiling halo */
 .halo {
   left: -280px;
   top: -280px;
@@ -267,7 +265,7 @@ html[data-project] .ceiling { opacity: 0.45; }
   border: 4px solid rgba(125, 184, 255, 0.6);
 }
 
-/* A floating cube in each front corner */
+/* floating cubes */
 .beacon {
   position: absolute;
   left: 0;
@@ -306,7 +304,7 @@ html[data-project] .ceiling { opacity: 0.45; }
 .cube i:nth-child(5) { transform: rotateX(90deg) translateZ(36px); }
 .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(36px); }
 
-/* How the details react to focus */
+/* dim the decorations when a section is in focus */
 html[data-wall="n"] .dc-wall:not(.dc-n) > *,
 html[data-wall="e"] .dc-wall:not(.dc-e) > *,
 html[data-wall="s"] .dc-wall:not(.dc-s) > *,
@@ -328,8 +326,8 @@ html[data-zone="skills"] .lane[data-zone="skills"] { opacity: 1; }
   to { transform: rotateX(28deg) rotateY(360deg); }
 }
 
-/* What hangs on the walls. Each item is its own small layer at full sharpness, placed just
-   in front of its wall. Positions are measured from the middle of the wall. */
+/* Wall titles and project screens. Each one is its own layer just in front of the wall
+   so the text stays sharp. --lx is the distance from the middle of the wall. */
 .wc {
   position: absolute;
   left: 0;
@@ -424,7 +422,7 @@ html[data-zone="experience"] .wc-e > [data-part="side"] { opacity: 0.16; }
   color: #EEF3FB;
 }
 
-/* Project screens on the north wall */
+/* project screens */
 
 .screen {
   left: calc(var(--lx, 0px) - 230px);
@@ -458,7 +456,7 @@ html[data-project] .wc > .screen.is-active {
 }
 html[data-project] .wc > .wall-title { opacity: 0.18; }
 
-/* An empty frame for projects still to come */
+/* empty "coming soon" frame */
 .screen-soon {
   display: grid;
   place-items: center;
@@ -476,10 +474,10 @@ html[data-project] .wc > .wall-title { opacity: 0.18; }
   line-height: 1.15;
   color: #9AA9C0;
 }
-/* When a centered panel has slid up over the wall title, fade the title out */
+/* hide the wall title when a panel has moved up over it */
 html.wall-title-hidden .wc > .wall-title { opacity: 0; }
 
-/* ---------- Controls that float over the room ---------- */
+/* ---------- Buttons and nav on top of the room ---------- */
 
 html.room-on .site-head {
   position: fixed;
@@ -499,9 +497,9 @@ html.room-on .brand { font-size: 1.35rem; text-shadow: 0 2px 16px rgba(2, 4, 10,
 html.room-on .view-toggle { margin-left: auto; background: rgba(4, 10, 24, 0.8); }
 html.room-on .view-toggle:hover { background: rgba(47, 107, 255, 0.35); }
 
-/* Navigation: a small map of the room seen from above. Home is the middle, and each section
-   sits where its wall is: Projects ahead, Contact behind, Skills and About on the left wall,
-   Side projects and Experience on the right wall. --nx and --ny place a circle from the middle of Home. */
+/* Nav circles, laid out like the room from above: Home in the middle, Projects ahead,
+   Contact behind, Skills + About on the left, Side projects + Experience on the right.
+   --nx / --ny = how far a circle sits from Home. */
 html.room-on .site-nav {
   position: fixed;
   left: 50%;
@@ -564,7 +562,7 @@ html.room-on .site-nav a.is-current {
   color: #FFFFFF;
   box-shadow: 0 0 34px rgba(47, 107, 255, 0.95);
 }
-/* The section you are in turns into a back arrow that returns to Home */
+/* current section's circle becomes the Back button */
 html.room-on .site-nav a.is-current:not(.nav-home) .nav-label { display: none; }
 html.room-on .site-nav a.is-current:not(.nav-home)::before {
   content: "";
@@ -693,7 +691,7 @@ html.room-on .section {
 }
 html.room-on .section.is-open { transform: none; }
 
-/* About and Contact sit in the middle of the screen, under the wall's title */
+/* About, Skills and Contact go in the middle, under the wall title */
 html.room-on .section.panel-center {
   left: 50%;
   right: auto;
@@ -707,7 +705,7 @@ html.room-on .section.panel-center.is-open { transform: translate(-50%, 0); }
 html.room-on #contact.panel-center { width: min(600px, calc(100% - 48px)); text-align: center; }
 html.room-on #skills.panel-center { width: min(1040px, calc(100% - 48px)); }
 
-/* On wide screens the side panels can run down beside the circles */
+/* wide screens: side panels can run down next to the circles */
 @media (min-width: 1240px) {
   html.room-on .section:not(.panel-center) {
     bottom: 24px;
@@ -719,7 +717,7 @@ html.room-on .section-title { font-size: 1.9rem; margin-bottom: 20px; }
 html.room-on .section-title::after { transform: none; }
 html.room-on .reveal { opacity: 1; transform: none; }
 
-/* Start view: the card in the middle of the room */
+/* Home card */
 html.room-on .hero {
   left: 50%;
   top: calc(50% - 104px);
@@ -753,9 +751,9 @@ html.room-on .link-text { padding: 12px 16px 13px; gap: 0; }
 html.room-on .link-name { font-size: 1.25rem; }
 html.room-on .link-go { margin-top: 2px; }
 
-/* Panel versions of each section */
-/* The wall already shows these titles, so the panel's own heading is hidden unless the
-   panel has had to slide up over the wall title on a short screen. */
+/* each section as a panel */
+/* The wall already shows the title, so hide the panel's own heading
+   (unless the panel had to move up over the wall title on a short screen). */
 html.room-on:not(.wall-title-hidden) #about .section-title,
 html.room-on:not(.wall-title-hidden) #skills .section-title {
   position: absolute;
@@ -795,9 +793,9 @@ html.room-on .contact-lead { font-size: 1.05rem; max-width: 44ch; color: var(--s
 html.room-on .contact-row { justify-content: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 html.room-on .contact-links { justify-content: center; }
 
-/* ---------- Small screens: a simpler room with a bottom sheet ---------- */
+/* ---------- Phones: content goes in a sheet at the bottom ---------- */
 
-/* Short laptop screens: slightly smaller circles leave more room for content */
+/* short laptop screens: smaller circles so there's more room for content */
 @media (max-height: 760px) and (min-width: 900px) {
   html.room-on { --nav-space: 218px; }
   html.room-on .site-nav { bottom: 110px; transform: scale(0.86); }
@@ -836,9 +834,9 @@ html.room-on .contact-links { justify-content: center; }
   html.room-on .room-hint { display: none; }
 }
 
-/* ---------- Lighter mode ----------
-   script.js adds "lite" to <html> when the room is running slowly. The design stays the
-   same; only the continuous background motion and the frosted glass are switched off. */
+/* ---------- Lite mode ----------
+   script.js adds "lite" to <html> if the frame rate is low.
+   Same look, minus the constant background motion and the blur. */
 html.lite .column, html.lite .fin i, html.lite .halo, html.lite .emblem-spin, html.lite .cube { animation: none; }
 html.lite .fin i { opacity: 0.7; }
 html.lite .cube { transform: rotateX(28deg) rotateY(35deg); }

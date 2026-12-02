@@ -1,7 +1,6 @@
-/* Tim Pata portfolio: shared styles and the simple view.
-   Layout idea: one dark world that runs from black into deep blue, with a single blue family
-   for action and highlights. The same content is shown two ways: as a normal scrolling page
-   (this file) or as panels inside a 3D room (room.css). */
+/* Shared styles plus the simple (normal scrolling) view.
+   Colors go from black down into dark blue, with blue for anything clickable.
+   The 3D room reuses the same HTML and restyles it in room.css. */
 
 :root {
   --black: #02040A;
@@ -83,7 +82,7 @@ h2:focus, h3:focus { outline: none; }
 }
 .skip:focus { top: 12px; }
 
-/* Things that only exist inside the room */
+/* only used in the 3D room */
 .room, .back-btn, .picker, .room-hint, .nav-home { display: none; }
 
 /* ---------- Header ---------- */
@@ -210,7 +209,7 @@ h2:focus, h3:focus { outline: none; }
   background: radial-gradient(95% 80% at 92% 0%, rgba(47, 107, 255, 0.28), transparent 72%);
   pointer-events: none;
 }
-/* A moving floor grid, echoing the room */
+/* moving grid behind the hero, same idea as the room floor */
 .hero::after {
   content: "";
   position: absolute;
@@ -256,7 +255,7 @@ h2:focus, h3:focus { outline: none; }
 .hero-lead { font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.45; max-width: 36ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* Featured link cards */
+/* LinkedIn / GitHub cards */
 
 .find-me { display: grid; gap: 18px; min-width: 0; }
 
@@ -595,7 +594,7 @@ html:not(.room-on) .find-me .link-card:nth-child(2) { animation-delay: 0.32s; }
   html:not(.room-on) .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html:not(.room-on) .project-wide,
   html:not(.room-on) .project-row { grid-column: 1 / -1; }
-  /* A full-width card with its picture on the left */
+  /* full-width card, picture on the left */
   html:not(.room-on) .project-row {
     grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
     column-gap: 32px;

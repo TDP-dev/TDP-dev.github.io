@@ -6,7 +6,7 @@
 <title>Tim Pata Portfolio</title>
 <meta name="description" content="Tim Pata is an MBA student in applied AI and business analytics at Quinnipiac University who builds databases, dashboards and workflows.">
 <script>
-/* Decide between the 3D room and the simple view before the first paint. */
+/* pick 3D room or simple view before anything is drawn, so it doesn't flash */
 (function () {
   var d = document.documentElement;
   d.classList.add('js');
@@ -15,8 +15,8 @@
   var can3d = !!(window.CSS && CSS.supports && CSS.supports('transform-style', 'preserve-3d'));
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var askedSimple = window.location.hash === '#simple';
-  // The 3D room is the default on every device. The simple view opens first only for visitors
-  // who picked it last time, who have asked their device to reduce motion, or who used #simple.
+  // 3D room by default. Simple view only if they chose it last time, have reduce-motion on,
+  // or the link ends in #simple.
   var room = can3d && !askedSimple && (pref === 'room' || (pref !== 'simple' && !calm));
   if (room) { d.classList.add('room-on'); }
   if (!can3d) { d.classList.add('no-3d'); }
@@ -32,11 +32,11 @@
 
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- The 3D room. It is scenery: every destination in it is also a button in the navigation. -->
+<!-- The 3D room. It's just for looks, everything in it is also reachable from the nav buttons. -->
 <div class="room" id="room" aria-hidden="true">
   <div class="tilt" id="tilt">
     <div class="world" id="world">
-      <!-- Surfaces are drawn small and scaled up 4x, which keeps the room light on memory. -->
+      <!-- walls/floor/ceiling (drawn small, scaled up 4x, see room.css) -->
       <div class="floor"><div class="spot"></div></div>
       <div class="ceiling"></div>
       <div class="wall wall-n" data-go="projects"></div>
@@ -50,7 +50,7 @@
         <div class="wall-zone wall-zone-b" data-go="skills"></div>
       </div>
 
-      <!-- What hangs on each wall. -->
+      <!-- titles and project screens on each wall -->
       <div class="wc wc-n">
         <p class="wall-title">Projects</p>
         <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -490px">
