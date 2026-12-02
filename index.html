@@ -53,12 +53,17 @@
       <!-- What hangs on each wall. -->
       <div class="wc wc-n">
         <p class="wall-title">Projects</p>
-        <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -330px">
+        <button class="screen" type="button" tabindex="-1" data-project="asml" style="--lx: -490px">
           <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="#2F6BFF"><rect x="52" y="104" width="34" height="58" rx="5"/><rect x="100" y="78" width="34" height="84" rx="5"/><rect x="148" y="118" width="34" height="44" rx="5"/><rect x="196" y="56" width="34" height="106" rx="5" fill="#7DB8FF"/><rect x="244" y="92" width="34" height="70" rx="5"/></g><path d="M52 70 L117 44 L165 82 L213 28 L261 52" fill="none" stroke="#EEF3FB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g><rect x="318" y="40" width="96" height="24" rx="12" fill="#5FD3A0"/><rect x="318" y="76" width="96" height="24" rx="12" fill="#F2C15C"/><rect x="318" y="112" width="96" height="24" rx="12" fill="#FF8296"/></g></svg>
           <span class="screen-name">Supplier risk system</span>
           <span class="screen-sub">Capstone for ASML</span>
         </button>
-        <button class="screen" type="button" tabindex="-1" data-project="housing" style="--lx: 330px">
+        <button class="screen" type="button" tabindex="-1" data-project="sales" style="--lx: 0px">
+          <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="none" stroke="#7DB8FF" stroke-width="3"><rect x="44" y="26" width="108" height="40" rx="10"/><rect x="176" y="26" width="108" height="40" rx="10"/><rect x="308" y="26" width="108" height="40" rx="10"/></g><g fill="#EEF3FB"><rect x="58" y="40" width="52" height="12" rx="6"/><rect x="190" y="40" width="64" height="12" rx="6"/><rect x="322" y="40" width="44" height="12" rx="6"/></g><path d="M44 150 L106 138 L168 146 L230 118 L292 124 L354 100 L416 108" fill="none" stroke="#5E6F8F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 142 L106 122 L168 130 L230 98 L292 104 L354 84 L416 92 V166 H44 Z" fill="#2F6BFF" fill-opacity="0.22"/><path d="M44 142 L106 122 L168 130 L230 98 L292 104 L354 84 L416 92" fill="none" stroke="#4C8DFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="354" cy="84" r="8" fill="#EEF3FB"/></svg>
+          <span class="screen-name">Sales dashboard</span>
+          <span class="screen-sub">Built on SQL, live</span>
+        </button>
+        <button class="screen" type="button" tabindex="-1" data-project="housing" style="--lx: 490px">
           <svg viewBox="0 0 460 190" preserveAspectRatio="xMidYMid slice"><rect width="460" height="190" fill="#061634"/><g fill="none" stroke="#EEF3FB" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M58 104 L112 58 L166 104"/><path d="M72 94 V146 H152 V94"/><path d="M102 146 V116 H122 V146"/></g><rect x="212" y="54" width="200" height="22" rx="11" fill="#7DB8FF"/><rect x="212" y="90" width="150" height="22" rx="11" fill="#4C8DFF"/><rect x="212" y="126" width="104" height="22" rx="11" fill="#2F6BFF"/></svg>
           <span class="screen-name">Veterans' housing app</span>
           <span class="screen-sub">Scrum team project</span>
@@ -111,6 +116,7 @@
 <div class="picker" id="picker" role="group" aria-label="Choose a project">
   <span class="picker-label">Pick a screen</span>
   <button type="button" data-project="asml" data-home="projects">Supplier risk system</button>
+  <button type="button" data-project="sales" data-home="projects">Sales dashboard</button>
   <button type="button" data-project="housing" data-home="projects">Veterans' housing app</button>
   <button type="button" data-project="game" data-home="side">Roblox game</button>
 </div>
@@ -236,6 +242,29 @@
           </div>
           <p class="demo-note">A simplified replay with invented suppliers, where the tier is the highest of the three scores. The real prototype ran on Microsoft Forms, Power Automate, OpenAI and Excel.</p>
         </div>
+      </article>
+
+      <article class="project project-row reveal" id="project-sales" data-project="sales">
+        <span class="cover cover-wide" aria-hidden="true">
+          <svg viewBox="0 0 480 170" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gSales" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#02060F"/><stop offset="1" stop-color="#0B2F78"/></linearGradient></defs>
+            <rect width="480" height="170" fill="url(#gSales)"/>
+            <g fill="none" stroke="#7DB8FF" stroke-width="2.5"><rect x="56" y="24" width="108" height="36" rx="9"/><rect x="186" y="24" width="108" height="36" rx="9"/><rect x="316" y="24" width="108" height="36" rx="9"/></g>
+            <g fill="#EEF3FB"><rect x="70" y="37" width="50" height="10" rx="5"/><rect x="200" y="37" width="62" height="10" rx="5"/><rect x="330" y="37" width="42" height="10" rx="5"/></g>
+            <path d="M56 136 L117 126 L178 132 L240 108 L301 113 L362 92 L424 99" fill="none" stroke="#5E6F8F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M56 128 L117 110 L178 117 L240 90 L301 95 L362 76 L424 83 V150 H56 Z" fill="#2F6BFF" fill-opacity="0.2"/>
+            <path d="M56 128 L117 110 L178 117 L240 90 L301 95 L362 76 L424 83" fill="none" stroke="#4C8DFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="362" cy="76" r="6" fill="#EEF3FB"/>
+          </svg>
+        </span>
+        <h3 tabindex="-1">Sales dashboard built on SQL</h3>
+        <p class="meta">Personal project, December 2026. Built with Claude as a coding partner.</p>
+        <dl class="facts">
+          <div><dt>What it is</dt><dd>A live sales dashboard where every number comes from a SQL query you can open and read. It is the kind of reporting I do at work, rebuilt from scratch with made-up data so it can be public.</dd></div>
+          <div><dt>What it answers</dt><dd>How revenue is trending, who is selling the most, whether samples help win quotes, and which customers are overdue for an order, worked out from each customer's own buying rhythm.</dd></div>
+          <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">SQL</li><li class="chip">SQLite</li><li class="chip">Python</li><li class="chip">JavaScript</li></ul></dd></div>
+          <div><dt>Links</dt><dd><a href="https://tdp-dev.github.io/sales-dashboard-sql/" target="_blank" rel="noopener">Open the live dashboard</a> or <a href="https://github.com/TDP-dev/sales-dashboard-sql" target="_blank" rel="noopener">read the code on GitHub</a>.</dd></div>
+        </dl>
       </article>
 
       <article class="project project-row reveal" id="project-housing" data-project="housing">

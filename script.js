@@ -36,8 +36,9 @@
   /* Each project screen: which section it belongs to, and how far along its wall it hangs
      (measured from the middle of the wall, matching --lx in index.html). */
   var PROJECTS = {
-    asml:    { zone: 'projects', at: -330 },
-    housing: { zone: 'projects', at: 330 },
+    asml:    { zone: 'projects', at: -490 },
+    sales:   { zone: 'projects', at: 0 },
+    housing: { zone: 'projects', at: 490 },
     game:    { zone: 'side', at: -620 }
   };
 
@@ -78,7 +79,7 @@
       var phoneScale = perspective() / 1000;
       var drop = Math.max(0, Math.min(330, Math.round((window.innerHeight / 2 - 84) / phoneScale - 430)));
       switch (zone) {
-        case 'projects':   return { x: 0, y: 100, z: 850, yaw: 0, dist: 1850 };
+        case 'projects':   return { x: 0, y: 100, z: 900, yaw: 0, dist: 1900 };
         case 'side':       return { x: -850, y: 100, z: -380, yaw: 90, dist: 1850 };
         case 'experience': return { x: 0, y: drop, z: 480, yaw: 90, dist: 1000 };
         case 'skills':     return { x: 0, y: drop, z: -480, yaw: -90, dist: 1000 };
