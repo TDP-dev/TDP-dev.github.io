@@ -198,6 +198,41 @@
     }
   }
 
+  /* ---------- Going into a project page and coming back ---------- */
+
+  var leaving = false;
+
+  // camera pressed right up against a project's screen, aimed at the picture part
+  function closeUpFor(project) {
+    var at = PROJECTS[project].at;
+    if (PROJECTS[project].zone === 'side') { return { x: 880, y: -137, z: at, yaw: 90 }; }
+    return { x: at, y: -162, z: -880, yaw: 0 };
+  }
+
+  // fly into the screen, fade to the dark screen, then load the project page
+  function enterProject(project, url) {
+    if (leaving) { return; }
+    leaving = true;
+    var flyIn = isRoom() && PROJECTS.hasOwnProperty(project);
+    if (flyIn) {
+      if (current.project !== project) { go('home', project); }
+      root.classList.add('is-entering');
+      tiltEl.style.transform = '';
+      moveCamera(closeUpFor(project));
+    }
+    window.setTimeout(function () { root.classList.add('is-leaving'); }, flyIn ? 780 : 0);
+    window.setTimeout(function () { window.location.href = url; }, flyIn ? 1320 : 520);
+  }
+
+  // If someone uses the browser's Back button, the page can come back frozen mid-animation.
+  // Put everything back to normal when that happens.
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) { return; }
+    leaving = false;
+    root.classList.remove('is-entering', 'is-leaving', 'is-arriving');
+    if (isRoom()) { go(current.zone, current.project, { instant: true }); }
+  });
+
   function goBack() {
     if (current.project) { go(PROJECTS[current.project].zone, null, { focus: true }); }
     else { go('home'); }
@@ -205,9 +240,24 @@
 
   // one click handler for all the nav (works for both views)
   document.addEventListener('click', function (event) {
+    var enterLink = event.target.closest('a[data-enter]');
+    if (enterLink) {
+      // ctrl/cmd/shift clicks should still open a new tab like any link
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduceMotion) { return; }
+      event.preventDefault();
+      enterProject(enterLink.getAttribute('data-enter'), enterLink.href);
+      return;
+    }
     var projectBtn = event.target.closest('button[data-project]');
     if (projectBtn) {
-      go('home', projectBtn.getAttribute('data-project'), { focus: true });
+      var picked = projectBtn.getAttribute('data-project');
+      var pageLink = $('a[data-enter="' + picked + '"]');
+      // clicking a wall screen that's already open goes into the project (if it has a page)
+      if (projectBtn.classList.contains('screen') && current.project === picked && pageLink && !reduceMotion) {
+        enterProject(picked, pageLink.href);
+        return;
+      }
+      go('home', picked, { focus: true });
       return;
     }
     var mover = event.target.closest('[data-go]');
@@ -247,7 +297,7 @@
     var tiltX = 0;
     var tiltY = 0;
     window.addEventListener('pointermove', function (event) {
-      if (!isRoom() || root.classList.contains('lite')) { return; }
+      if (!isRoom() || leaving || root.classList.contains('lite')) { return; }
       tiltY = (event.clientX / window.innerWidth - 0.5) * 5;
       tiltX = (event.clientY / window.innerHeight - 0.5) * -3.5;
       if (tiltQueued) { return; }
@@ -392,11 +442,35 @@
   viewToggle.addEventListener('click', function () { setView(!isRoom(), true); });
   labelToggle();
 
+  // ?back=sales means they just came back from that project's page
+  var backMatch = /[?&]back=([a-z]+)/.exec(window.location.search);
+  var cameFrom = backMatch && PROJECTS.hasOwnProperty(backMatch[1]) ? backMatch[1] : null;
+  if (backMatch && window.history.replaceState) {
+    // clean the address so a refresh doesn't replay the animation
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
+
+  function fadeIn() {
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { root.classList.remove('is-arriving'); });
+    });
+  }
+
   if (isRoom()) {
     buildRoomDetails();
     watchFrameRate();
     var startZone = window.location.hash.replace('#', '');
-    if (ZONE_ORDER.indexOf(startZone) > 0) {
+    if (cameFrom) {
+      // start pressed up against the screen they went into, then pull back out to the project view
+      go('home', cameFrom, { instant: true });
+      moveCamera(closeUpFor(cameFrom), true);
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          root.classList.remove('is-arriving');
+          moveCamera(cameraFor(current.zone, current.project));
+        });
+      });
+    } else if (ZONE_ORDER.indexOf(startZone) > 0) {
       go(startZone, null, { instant: true });
     } else {
       // little glide in from the back when the page opens
@@ -405,6 +479,14 @@
         window.requestAnimationFrame(function () { go('home'); });
       });
     }
+    fadeIn();
+  } else {
+    if (cameFrom) {
+      current.zone = PROJECTS[cameFrom].zone;
+      var cameFromCard = $('#project-' + cameFrom);
+      if (cameFromCard) { cameFromCard.scrollIntoView({ block: 'center' }); }
+    }
+    fadeIn();
   }
 
   /* ---------- 3. The simple view ---------- */

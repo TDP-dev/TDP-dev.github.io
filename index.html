@@ -20,6 +20,8 @@
   var room = can3d && !askedSimple && (pref === 'room' || (pref !== 'simple' && !calm));
   if (room) { d.classList.add('room-on'); }
   if (!can3d) { d.classList.add('no-3d'); }
+  // coming back from a project page (?back=sales): start on the dark screen, script.js fades it out
+  if (/[?&]back=[a-z]+/.test(window.location.search) && !calm) { d.classList.add('is-arriving'); }
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,7 +269,7 @@
           <div><dt>What it is</dt><dd>A Python script that scores a list of suppliers on delivery, quality and continuity, sorts them into four risk tiers, and explains every score. It is my own small, public version of the idea behind my capstone, with made-up suppliers and my own rules.</dd></div>
           <div><dt>How it works</dt><dd>The rules sit in one readable file. Every score comes with its reasons and the points each one adds. One very weak area raises a supplier's tier so an average can't hide it, and missing data counts as risk.</dd></div>
           <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">Python</li><li class="chip">Unit tests</li><li class="chip">TOML</li><li class="chip">JavaScript</li></ul></dd></div>
-          <div><dt>Links</dt><dd><a href="https://tdp-dev.github.io/supplier-risk-scorer/" target="_blank" rel="noopener">Open the live scorecard</a> or <a href="https://github.com/TDP-dev/supplier-risk-scorer" target="_blank" rel="noopener">read the code on GitHub</a>.</dd></div>
+          <div><dt>Links</dt><dd class="project-actions"><a class="btn btn-primary btn-small" href="https://tdp-dev.github.io/supplier-risk-scorer/" data-enter="risk">View the risk scorer project</a><a href="https://github.com/TDP-dev/supplier-risk-scorer" target="_blank" rel="noopener">Code on GitHub</a></dd></div>
         </dl>
       </article>
 
@@ -290,7 +292,7 @@
           <div><dt>What it is</dt><dd>A live sales dashboard where every number comes from a SQL query you can open and read. It is the kind of reporting I do at work, rebuilt from scratch with made-up data so it can be public.</dd></div>
           <div><dt>What it answers</dt><dd>How revenue is trending, who is selling the most, whether samples help win quotes, and which customers are overdue for an order, worked out from each customer's own buying rhythm.</dd></div>
           <div><dt>Tech</dt><dd><ul class="chips"><li class="chip">SQL</li><li class="chip">SQLite</li><li class="chip">Python</li><li class="chip">JavaScript</li></ul></dd></div>
-          <div><dt>Links</dt><dd><a href="https://tdp-dev.github.io/sales-dashboard-sql/" target="_blank" rel="noopener">Open the live dashboard</a> or <a href="https://github.com/TDP-dev/sales-dashboard-sql" target="_blank" rel="noopener">read the code on GitHub</a>.</dd></div>
+          <div><dt>Links</dt><dd class="project-actions"><a class="btn btn-primary btn-small" href="https://tdp-dev.github.io/sales-dashboard-sql/" data-enter="sales">View the sales dashboard project</a><a href="https://github.com/TDP-dev/sales-dashboard-sql" target="_blank" rel="noopener">Code on GitHub</a></dd></div>
         </dl>
       </article>
 
@@ -436,6 +438,9 @@
     <p>Tim Pata, 2026</p>
   </div>
 </footer>
+
+<!-- dark screen used when going into a project page and coming back -->
+<div class="warp" aria-hidden="true"></div>
 
 <script src="script.js"></script>
 </body>

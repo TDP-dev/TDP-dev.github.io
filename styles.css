@@ -185,6 +185,24 @@ h2:focus, h3:focus { outline: none; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* "View the project" button with the GitHub link next to it */
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.project-actions .btn { text-decoration: none; }
+
+/* Dark screen that fades in when you go into a project page, and fades out when you come back.
+   The project pages start on the same dark screen, so the two pages blend together. */
+.warp {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 42%, #0E3A99 0%, #051330 46%, #02040A 100%);
+  transition: opacity 0.5s ease;
+}
+html.is-leaving .warp { opacity: 1; pointer-events: auto; }
+html.is-arriving .warp { opacity: 1; transition: none; }
+
 .chip {
   font-size: var(--step--1);
   font-weight: 500;

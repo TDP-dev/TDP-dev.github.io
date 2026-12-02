@@ -44,6 +44,17 @@ html.room-on .room {
 }
 .world.no-glide { transition: none; }
 
+/* Going into a project page: the camera speeds up into the screen and the buttons and panels fade out */
+html.room-on.is-entering .world { transition: transform 1.2s cubic-bezier(0.45, 0, 0.7, 0.5); }
+html.room-on.is-entering .site-head,
+html.room-on.is-entering .back-btn,
+html.room-on.is-entering .picker,
+html.room-on.is-entering main {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
 /* Walls, floor and ceiling. Each one is drawn at 1/4 size and scaled up 4x.
    Chrome kept dropping walls at certain camera angles when they were full size.
    They're also 498 instead of 500 so no two surfaces touch, which was the other half of that bug. */
