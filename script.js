@@ -450,10 +450,17 @@
     window.history.replaceState(null, '', window.location.pathname + window.location.hash);
   }
 
+  // Run something once the first frame is on screen. The timer is a backup because
+  // requestAnimationFrame doesn't fire in a background tab, and the dark screen must never get stuck.
+  function afterFirstFrame(run) {
+    var done = false;
+    function once() { if (!done) { done = true; run(); } }
+    window.requestAnimationFrame(function () { window.requestAnimationFrame(once); });
+    window.setTimeout(once, 150);
+  }
+
   function fadeIn() {
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () { root.classList.remove('is-arriving'); });
-    });
+    afterFirstFrame(function () { root.classList.remove('is-arriving'); });
   }
 
   if (isRoom()) {
@@ -464,11 +471,9 @@
       // start pressed up against the screen they went into, then pull back out to the project view
       go('home', cameFrom, { instant: true });
       moveCamera(closeUpFor(cameFrom), true);
-      window.requestAnimationFrame(function () {
-        window.requestAnimationFrame(function () {
-          root.classList.remove('is-arriving');
-          moveCamera(cameraFor(current.zone, current.project));
-        });
+      afterFirstFrame(function () {
+        root.classList.remove('is-arriving');
+        moveCamera(cameraFor(current.zone, current.project));
       });
     } else if (ZONE_ORDER.indexOf(startZone) > 0) {
       go(startZone, null, { instant: true });
