@@ -40,10 +40,11 @@
   // Which wall each project screen is on and how far along it.
   // "at" has to match the --lx value in index.html or the camera looks at the wrong spot.
   var PROJECTS = {
-    asml:    { zone: 'projects', at: -546 },
-    risk:    { zone: 'projects', at: -182 },
-    sales:   { zone: 'projects', at: 182 },
-    housing: { zone: 'projects', at: 546 },
+    asml:      { zone: 'projects', at: -596 },
+    risk:      { zone: 'projects', at: -298 },
+    sales:     { zone: 'projects', at: 0 },
+    assistant: { zone: 'projects', at: 298 },
+    housing:   { zone: 'projects', at: 596 },
     game:    { zone: 'side', at: -620 },
     planner: { zone: 'side', at: -140 }
   };
@@ -52,6 +53,10 @@
   var yawNow = 0;
 
   function isNarrow() { return window.innerWidth < 900; }
+
+  // How big the Projects wall screens are and how far apart. On phones they are smaller and
+  // closer together so all five fit in one look. Has to match room.css.
+  function wallFit() { return isNarrow() ? { size: 0.5, spread: 0.85 } : { size: 0.6, spread: 1 }; }
 
   /* Camera position for each section. The room is 2000 x 2000 and 900 tall, with 0,0,0 in
      the middle. On big screens the camera sits a bit to the right of what it's looking at
@@ -74,10 +79,17 @@
           ? { x: 150, y: 250, z: at, yaw: 90, dist: 850 }
           : { x: 200, y: 0, z: at + 265, yaw: 90, dist: 800 };
       }
-      // Projects wall has four smaller screens, so the camera gets closer than on the side wall.
+      // Projects wall has five smaller screens, so the camera gets closer than on the side wall.
+      // 650 and 610 are the distances that looked right for a screen at 0.74 size, so scale from there.
+      var fit = wallFit();
+      var k = fit.size / 0.74;
+      at = at * fit.spread;
+      // The top of a screen is 232 above the middle of the wall whatever its size, so the camera
+      // height is worked out from that. Otherwise a smaller screen ends up under the top bar.
+      var height = function (y) { return Math.round((232 + y) * k - 232); };
       return narrow
-        ? { x: at, y: 190, z: -350, yaw: 0, dist: 650 }
-        : { x: at + 200, y: 0, z: -390, yaw: 0, dist: 610 };
+        ? { x: at, y: height(190), z: Math.round(650 * k) - 1000, yaw: 0, dist: Math.round(650 * k) }
+        : { x: at + Math.round(200 * k), y: height(0), z: Math.round(610 * k) - 1000, yaw: 0, dist: Math.round(610 * k) };
     }
     if (narrow) {
       // Phones: lower the camera just enough that the wall title sits under the top bar.
@@ -349,7 +361,9 @@
   function closeUpFor(project) {
     var at = PROJECTS[project].at;
     if (PROJECTS[project].zone === 'side') { return { x: 880, y: -137, z: at, yaw: 90 }; }
-    return { x: at, y: -162, z: -880, yaw: 0 };
+    // aim at the middle of the picture (190 tall, starting 232 above the middle of the wall)
+    var fit = wallFit();
+    return { x: at * fit.spread, y: Math.round(95 * fit.size - 232), z: Math.round(120 * fit.size / 0.74) - 1000, yaw: 0 };
   }
 
   // fly into the screen, fade to the dark screen, then load the project page
