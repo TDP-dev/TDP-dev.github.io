@@ -469,11 +469,11 @@ html[data-zone="experience"] .wc-e > [data-part="side"] { opacity: 0.16; }
   pointer-events: auto;
   box-shadow: 0 0 44px rgba(47, 107, 255, 0.45);
   transition: opacity 0.7s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s ease, border-color 0.3s ease;
-  /* --s shrinks a screen. Projects wall uses it to fit five across. */
+  /* --s shrinks a screen. Projects wall uses it to fit four across. */
   transform-origin: 50% 0;
   transform: scale(var(--s, 1));
 }
-.wc-n > .screen { --s: 0.6; }
+.wc-n > .screen { --s: 0.74; }
 .screen svg { display: block; width: 100%; max-width: none; height: 190px; }
 .screen-name { padding: 16px 26px 0; font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; }
 .screen-sub { padding: 0 26px; font-size: 25px; font-weight: 500; color: #9AA9C0; }
@@ -993,8 +993,8 @@ html.room-on .contact-links { justify-content: center; }
 }
 
 @media (max-width: 899px) {
-  /* phones: smaller Projects wall screens, closer together, so all five fit. Matches wallFit() in script.js */
-  .wc-n > .screen { --s: 0.5; left: calc(var(--lx, 0px) * 0.85 - 230px); }
+  /* phones: smaller Projects wall screens, closer together, so all four fit. Matches wallFit() in script.js */
+  .wc-n > .screen { --s: 0.6; left: calc(var(--lx, 0px) * 0.94 - 230px); }
   /* on phones you can see the folded arm on the ceiling from these two views, so leave it showing */
   html.room-on[data-zone="projects"]:not([data-project]) #home,
   html.room-on[data-zone="side"]:not([data-project]) #home { visibility: visible; transition: none; }

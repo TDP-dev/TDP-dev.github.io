@@ -40,11 +40,10 @@
   // Which wall each project screen is on and how far along it.
   // "at" has to match the --lx value in index.html or the camera looks at the wrong spot.
   var PROJECTS = {
-    asml:      { zone: 'projects', at: -596 },
-    risk:      { zone: 'projects', at: -298 },
-    sales:     { zone: 'projects', at: 0 },
-    assistant: { zone: 'projects', at: 298 },
-    housing:   { zone: 'projects', at: 596 },
+    asml:      { zone: 'projects', at: -546 },
+    risk:      { zone: 'projects', at: -182 },
+    sales:     { zone: 'projects', at: 182 },
+    assistant: { zone: 'projects', at: 546 },
     game:    { zone: 'side', at: -620 },
     planner: { zone: 'side', at: -140 }
   };
@@ -55,8 +54,8 @@
   function isNarrow() { return window.innerWidth < 900; }
 
   // How big the Projects wall screens are and how far apart. On phones they are smaller and
-  // closer together so all five fit in one look. Has to match room.css.
-  function wallFit() { return isNarrow() ? { size: 0.5, spread: 0.85 } : { size: 0.6, spread: 1 }; }
+  // closer together so all four fit in one look. Has to match room.css.
+  function wallFit() { return isNarrow() ? { size: 0.6, spread: 0.94 } : { size: 0.74, spread: 1 }; }
 
   /* Camera position for each section. The room is 2000 x 2000 and 900 tall, with 0,0,0 in
      the middle. On big screens the camera sits a bit to the right of what it's looking at
@@ -79,7 +78,7 @@
           ? { x: 150, y: 250, z: at, yaw: 90, dist: 850 }
           : { x: 200, y: 0, z: at + 265, yaw: 90, dist: 800 };
       }
-      // Projects wall has five smaller screens, so the camera gets closer than on the side wall.
+      // Projects wall has four smaller screens, so the camera gets closer than on the side wall.
       // 650 and 610 are the distances that looked right for a screen at 0.74 size, so scale from there.
       var fit = wallFit();
       var k = fit.size / 0.74;
@@ -721,13 +720,18 @@
     window.history.replaceState(null, '', window.location.pathname + window.location.hash);
   }
 
-  // Run something once the first frame is on screen. The timer is a backup because
-  // requestAnimationFrame doesn't fire in a background tab, and the dark screen must never get stuck.
-  function afterFirstFrame(run) {
+  // Run something once a frame has really been drawn on screen (plus `wait` more milliseconds
+  // if given). The timer is a backup because requestAnimationFrame doesn't fire in a background
+  // tab, and the dark screen must never get stuck.
+  function afterFirstFrame(run, wait) {
     var done = false;
     function once() { if (!done) { done = true; run(); } }
-    window.requestAnimationFrame(function () { window.requestAnimationFrame(once); });
-    window.setTimeout(once, 150);
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        if (wait) { window.setTimeout(once, wait); } else { once(); }
+      });
+    });
+    window.setTimeout(once, document.visibilityState === 'hidden' ? 150 : 1000);
   }
 
   function fadeIn() {
@@ -739,13 +743,20 @@
     watchFrameRate();
     var startZone = window.location.hash.replace('#', '');
     if (cameFrom) {
-      // start pressed up against the screen they went into, then pull back out to the project view
+      // Coming back from a project page: start pressed up against the screen they went into,
+      // then pull back out to the project view.
+      // The room gets drawn once from the normal spot first, while the dark screen still covers it.
+      // If the very first draw is the close-up, Chrome paints every wall screen at close-up size
+      // and keeps them that big. That uses up its picture memory and screens start flashing in
+      // and out when the mouse moves over them.
       go('home', cameFrom, { instant: true });
-      moveCamera(closeUpFor(cameFrom), true);
       afterFirstFrame(function () {
-        root.classList.remove('is-arriving');
-        moveCamera(cameraFor(current.zone, current.project));
-      });
+        moveCamera(closeUpFor(cameFrom), true);
+        afterFirstFrame(function () {
+          root.classList.remove('is-arriving');
+          moveCamera(cameraFor(current.zone, current.project));
+        });
+      }, 120);
     } else if (ZONE_ORDER.indexOf(startZone) > 0) {
       go(startZone, null, { instant: true });
     } else {
@@ -755,7 +766,8 @@
         window.requestAnimationFrame(function () { go('home'); });
       });
     }
-    fadeIn();
+    // coming back from a project lifts the dark screen itself, a moment later (see above)
+    if (!cameFrom) { fadeIn(); }
   } else {
     if (cameFrom) {
       current.zone = PROJECTS[cameFrom].zone;
