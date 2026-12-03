@@ -82,6 +82,21 @@ html.room-on.is-entering main {
 .wall-zone-a { left: 0; }
 .wall-zone-b { left: 50%; }
 
+/* script.js paints each wall, the floor and the ceiling onto a canvas (see "Walls, floor and
+   ceiling" there) and adds "skinned" to <html>. The CSS backgrounds above are only the
+   fallback for when that hasn't happened. */
+canvas.skin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html.skinned .wall,
+html.skinned .floor,
+html.skinned .ceiling { background: none; box-shadow: none; }
+
 /* lighting: every wall has a dark overlay that fades out when you're looking at it */
 .wall::after {
   content: "";
@@ -743,7 +758,7 @@ html.room-on .reveal { opacity: 1; transform: none; }
    It sits in its own copy of the room's 3D setup (same perspective, same mouse tilt, same
    camera move) stacked on top of the room. So it moves like it's part of the room, but it
    can never cut through a wall or the ceiling, which is the thing that made Chrome glitch before. */
-html.room-on .hero {
+html.room-on #home {
   inset: 0;
   width: auto;
   padding: 0;
@@ -751,13 +766,20 @@ html.room-on .hero {
   border: 0;
   background: none;
   text-align: center;
-  visibility: visible;
+  /* Hidden once the arm has finished folding (the 1.15s wait), and straight away when a project
+     is open. Up close the folded arm is right over the camera, and there's no reason to make the
+     browser draw something that can't be seen. */
+  visibility: hidden;
   opacity: 1;
   pointer-events: none;
   transform: none;
-  transition: none;
+  transition: visibility 0s linear 1.15s;
   perspective: var(--persp, 800px);
 }
+html.room-on[data-zone="home"] #home,
+html.room-on:not([data-zone]) #home { visibility: visible; pointer-events: none; transition: none; }
+html.room-on[data-project] #home,
+html.room-on.is-entering #home { visibility: hidden; transition: none; }
 html.room-on .hero::before,
 html.room-on .hero::after { display: none; }
 html.room-on .mon-tilt,
@@ -971,6 +993,9 @@ html.room-on .contact-links { justify-content: center; }
 }
 
 @media (max-width: 899px) {
+  /* on phones you can see the folded arm on the ceiling from these two views, so leave it showing */
+  html.room-on[data-zone="projects"]:not([data-project]) #home,
+  html.room-on[data-zone="side"]:not([data-project]) #home { visibility: visible; transition: none; }
   html.room-on { --nav-space: 204px; }
   html.room-on .site-nav { bottom: 102px; transform: scale(0.82); }
   html.room-on .skill-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }

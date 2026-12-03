@@ -457,6 +457,7 @@
     if (!isRoom()) { return; }
     var cam = cameraFor(current.zone, current.project);
     placeCenterPanel(current.zone, cam);
+    paintSurfaces();     // only repaints if the window got big enough to need sharper pictures
     // re-aim the arm without animating it, otherwise it waves around while you drag the window edge
     if (armEl) { armEl.classList.add('no-swing'); }
     placeHome();
@@ -466,6 +467,110 @@
   // the monitor's height changes once the web fonts load, so measure again then
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (isRoom()) { placeHome(); } });
+  }
+
+  /* ---------- Walls, floor and ceiling ----------
+     These are painted once onto <canvas> elements instead of using CSS backgrounds.
+     The reason: with CSS backgrounds the browser re-paints each wall in tiles every time the
+     camera zooms, and when it can't keep up (big screens, fast mouse moves) whole chunks of
+     the wall go missing for a moment. A canvas is just a picture the graphics card stretches,
+     so there is nothing to re-paint. The drawing below copies the old CSS backgrounds. */
+  var skinScale = 0;
+
+  function skinCanvas(holder, w, h, k) {
+    var canvas = holder.querySelector('canvas.skin');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.className = 'skin';
+      canvas.setAttribute('aria-hidden', 'true');
+      holder.insertBefore(canvas, holder.firstChild);
+    }
+    canvas.width = Math.round(w * k);
+    canvas.height = Math.round(h * k);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(k, 0, 0, k, 0, 0);     // draw in the same units as the CSS (498 x 224 etc.)
+    return ctx;
+  }
+
+  function fillWith(ctx, style, x, y, w, h) { ctx.fillStyle = style; ctx.fillRect(x, y, w, h); }
+
+  function fade(ctx, x0, y0, x1, y1, stops) {
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(function (stop) { g.addColorStop(stop[0], stop[1]); });
+    return g;
+  }
+
+  function glow(ctx, size, color, clear, reach) {
+    var g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, color);
+    g.addColorStop(reach, clear);
+    g.addColorStop(1, clear);
+    return g;
+  }
+
+  function paintWall(holder, k) {
+    var w = 498, h = 224;
+    var ctx = skinCanvas(holder, w, h, k);
+    fillWith(ctx, '#040C1E', 0, 0, w, h);
+    // faint vertical lines
+    ctx.fillStyle = 'rgba(125, 184, 255, 0.1)';
+    for (var x = 0; x < w; x += 62.25) { ctx.fillRect(x, 0, 1, h); }
+    // the line near the bottom and the tint under it
+    fillWith(ctx, 'rgba(125, 184, 255, 0.16)', 0, h * 0.794, w, h * 0.006);
+    fillWith(ctx, 'rgba(47, 107, 255, 0.07)', 0, h * 0.8, w, h * 0.2);
+    // dark at the top, blue at the bottom
+    fillWith(ctx, fade(ctx, 0, 0, 0, h, [[0, 'rgba(2, 4, 10, 0.92)'], [0.44, 'rgba(7, 26, 61, 0)'], [1, 'rgba(47, 107, 255, 0.3)']]), 0, 0, w, h);
+    // dark edges (was an inset box-shadow): a frame drawn just outside the canvas casts its shadow inward
+    ctx.save();
+    ctx.shadowColor = 'rgba(2, 4, 10, 0.9)';
+    ctx.shadowBlur = 42 * k;
+    ctx.fillStyle = '#02040A';
+    ctx.beginPath();
+    ctx.rect(-200, -200, w + 400, h + 400);
+    ctx.rect(0, 0, w, h);
+    ctx.fill('evenodd');
+    ctx.restore();
+  }
+
+  function paintFloor(holder, k) {
+    var size = 498;
+    var ctx = skinCanvas(holder, size, size, k);
+    fillWith(ctx, '#02040A', 0, 0, size, size);
+    ctx.fillStyle = 'rgba(125, 184, 255, 0.2)';
+    for (var i = 0; i < size; i += 25) {
+      ctx.fillRect(i, 0, 1, size);                 // lines going away from you
+      ctx.fillRect(0, size - 1 - i, size, 1);      // lines going across (CSS counted these from the bottom)
+    }
+    fillWith(ctx, glow(ctx, size, 'rgba(47, 107, 255, 0.3)', 'rgba(47, 107, 255, 0)', 0.72), 0, 0, size, size);
+  }
+
+  function paintCeiling(holder, k) {
+    var size = 498;
+    var ctx = skinCanvas(holder, size, size, k);
+    fillWith(ctx, '#02040A', 0, 0, size, size);
+    ctx.fillStyle = 'rgba(125, 184, 255, 0.07)';
+    for (var i = 0; i < size; i += 62.25) {
+      ctx.fillRect(i, 0, 1, size);
+      ctx.fillRect(0, size - 1 - i, size, 1);
+    }
+    fillWith(ctx, glow(ctx, size, 'rgba(47, 107, 255, 0.26)', 'rgba(47, 107, 255, 0)', 0.7), 0, 0, size, size);
+    // the two light strips
+    ctx.fillStyle = 'rgba(125, 184, 255, 0.5)';
+    ctx.fillRect(size * 0.3, 0, size * 0.01, size);
+    ctx.fillRect(size * 0.69, 0, size * 0.01, size);
+  }
+
+  function paintSurfaces() {
+    if (!document.createElement('canvas').getContext) { return; }      // very old browser: keep the CSS backgrounds
+    // Sharper pictures on bigger or high-DPI screens, but never bigger than 1992px so memory stays small.
+    var most = isNarrow() ? 3 : 4;               // phones get slightly smaller pictures to save memory
+    var want = Math.max(2, Math.min(most, Math.ceil(4 * perspective() / 1150 * (window.devicePixelRatio || 1))));
+    if (want === skinScale) { return; }
+    skinScale = want;
+    $all('.wall').forEach(function (wall) { paintWall(wall, want); });
+    paintFloor($('.floor'), want);
+    paintCeiling($('.ceiling'), want);
+    root.classList.add('skinned');
   }
 
   /* ---------- Room details ----------
@@ -480,6 +585,7 @@
   }
 
   function buildRoomDetails() {
+    paintSurfaces();
     if (!world || world.getAttribute('data-built')) { return; }
     world.setAttribute('data-built', 'yes');
     var finWidths = ['46%', '82%', '64%', '100%', '58%', '90%', '40%', '74%', '96%', '52%', '70%', '34%'];
