@@ -149,9 +149,12 @@
 <main id="main">
 
 <section class="zone hero" id="home" data-zone="home">
-  <!-- In the 3D room these three wrappers turn the Home card into a monitor hanging from the ceiling.
-       In the simple view they do nothing. -->
-  <div class="mon-tilt" id="monTilt"><div class="mon-world" id="monWorld"><div class="monitor" id="monitor">
+  <!-- In the 3D room these wrappers turn the Home card into a monitor on a folding ceiling arm:
+       arm (mount on the ceiling) > link-1 (upper arm) > link-2 (forearm) > head (wrist) > monitor.
+       script.js adds the 3D pieces. In the simple view the wrappers do nothing. -->
+  <div class="mon-tilt" id="monTilt"><div class="mon-world" id="monWorld">
+  <div class="arm" id="arm"><div class="link link-1"><div class="link link-2"><div class="head">
+  <div class="monitor" id="monitor"><div class="mon-face">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>Tim Pata</h1>
@@ -200,7 +203,9 @@
       </a>
     </div>
   </div>
-  </div></div></div>
+  </div></div>
+  </div></div></div></div>
+  </div></div>
 </section>
 
 <section class="zone section panel-center" id="about" data-zone="about">

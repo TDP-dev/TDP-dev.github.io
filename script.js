@@ -139,32 +139,130 @@
     }
   }
 
-  /* Work out where the Home monitor hangs and how far the nav circles move up under it.
-     The monitor is placed exactly as far from the Home camera as the perspective distance,
-     which means it shows at its real size (1 unit = 1 pixel) and the text stays sharp. */
+  /* ---------- The Home monitor and its folding arm ----------
+     Sizes here are in room units and have to match room.css. */
+  var ARM = {
+    upper: 300,       // upper arm length
+    fore: 140,        // forearm length
+    side: 30,         // how far the forearm sits to the side of the upper arm
+    post: 60,         // ceiling down to the shoulder joint
+    beam: 26,         // beam thickness
+    drop: 30,         // wrist down to the top edge of the monitor
+    reach: 34,        // wrist forward to the monitor
+    mountX: 240,      // the ceiling mount sits this far to the right of the monitor...
+    mountZ: -330      // ...and this far behind it
+  };
+  var armEl = $('#arm');
+  var armBuilt = false;
+
+  // one face of a box: a flat div, moved so its middle is at (x, y, z) and turned to face outward
+  function armFace(parent, kind, w, h, x, y, z, turn) {
+    var face = document.createElement('i');
+    face.className = 'arm-part ' + kind;
+    face.style.width = w + 'px';
+    face.style.height = h + 'px';
+    face.style.transform = 'translate3d(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px,' + z + 'px) ' + turn;
+    parent.appendChild(face);
+    return face;
+  }
+
+  // a box from six faces. (x, y, z) is the corner with the smallest values.
+  function armBox(parent, x, y, z, w, h, d) {
+    var cx = x + w / 2, cy = y + h / 2, cz = z + d / 2;
+    armFace(parent, 'is-side', w, h, cx, cy, z + d, '');
+    armFace(parent, 'is-far', w, h, cx, cy, z, 'rotateY(180deg)');
+    armFace(parent, 'is-side', d, h, x + w, cy, cz, 'rotateY(90deg)');
+    armFace(parent, 'is-far', d, h, x, cy, cz, 'rotateY(-90deg)');
+    armFace(parent, 'is-top', w, d, cx, y, cz, 'rotateX(90deg)');
+    armFace(parent, 'is-bottom', w, d, cx, y + h, cz, 'rotateX(-90deg)');
+  }
+
+  // round caps on both sides of a joint
+  function armJoint(parent, from, to) {
+    armFace(parent, 'cap', 46, 46, 0, 0, to, '');
+    armFace(parent, 'cap', 46, 46, 0, 0, from, 'rotateY(180deg)');
+  }
+
+  function buildArm() {
+    if (armBuilt || !armEl) { return; }
+    armBuilt = true;
+    var t = ARM.beam;
+    var link1 = $('.link-1', armEl), link2 = $('.link-2', armEl), head = $('.head', armEl);
+
+    // ceiling plate and the short post down to the shoulder
+    armFace(armEl, 'plate', 150, 150, 0, 3, 0, 'rotateX(-90deg)');
+    armBox(armEl, -t / 2, 0, -t / 2, t, ARM.post, t);
+
+    armBox(link1, 0, -t / 2, -t / 2, ARM.upper, t, t);
+    armJoint(link1, -t / 2 - 4, t / 2 + 4);
+
+    armBox(link2, 0, -t / 2, -t / 2, ARM.fore, t, t);
+    armJoint(link2, -ARM.side - t / 2 - 4, t / 2 + 4);       // elbow pin goes through both beams
+
+    // wrist joint, and the bracket from the wrist to the back of the monitor
+    armJoint(head, -t / 2 - 4, t / 2 + 4);
+    armBox(head, -32, -10, 0, 64, ARM.drop + 70, ARM.reach - 7);
+
+    // back and edges of the monitor (the front is the Home card itself)
+    ['mon-back', 'mon-edge edge-t', 'mon-edge edge-b', 'mon-edge edge-l', 'mon-edge edge-r'].forEach(function (kind) {
+      var part = document.createElement('i');
+      part.className = 'arm-part ' + kind;
+      monitor.appendChild(part);
+    });
+  }
+
+  /* Work out where the monitor hangs, how the arm has to bend to hold it there, and how far
+     the nav circles move up under it. The monitor hangs as far from the Home camera as the
+     perspective distance, so it shows at its real size (1 unit = 1 pixel) and the text stays sharp. */
   function placeHome() {
-    var screen = $('#home .hero-grid');
+    var screen = $('#home .mon-face');
     var nav = $('.site-nav');
-    if (!monitor || !screen || !nav) { return; }
+    if (!monitor || !armEl || !screen || !nav) { return; }
+    buildArm();
+
     var height = window.innerHeight;
+    var p = perspective();
+    // On very wide screens "1 unit = 1 pixel" would put the monitor at the far wall,
+    // so stop at -480 and let it show a little bigger instead.
+    var monZ = Math.max(-480, 560 - p);
+    var scale = p / (560 - monZ);
+    monitor.style.setProperty('--mon-w', Math.min(640, (window.innerWidth - 32) / scale).toFixed(1) + 'px');
+
     var navStyle = window.getComputedStyle(nav);
     var navBottom = parseFloat(navStyle.bottom) || 126;
     var navScale = 1;
     try { navScale = new DOMMatrixReadOnly(navStyle.transform).a || 1; } catch (e) { navScale = 1; }
     var navHalf = 108 * navScale;                 // middle of the Home circle to the edge of the cluster
-    var cardHeight = screen.offsetHeight;
-    var gap = 38;                                // a bit extra because the mouse tilt moves the monitor
-    var topBar = isNarrow() ? 60 : 64;
+    var cardHeight = screen.offsetHeight * scale;
+    var gap = 38;                                 // a bit extra because the mouse tilt moves the monitor
+    var topBar = isNarrow() ? 96 : 100;           // leaves room above the monitor to see the arm
     var needed = cardHeight + gap + 2 * navHalf;
     var space = height - topBar - 14;
     // if the monitor and the circles both fit, center them together under the top bar
-    var cardTop = needed <= space ? topBar + (space - needed) / 2 : Math.max(isNarrow() ? 56 : 10, (height - needed) / 2);
+    var cardTop = needed <= space ? topBar + (space - needed) / 2 : Math.max(isNarrow() ? 56 : 14, height - 8 - needed);
     var navCenter = cardTop + cardHeight + gap + navHalf;
-    var lift = Math.max(0, (height - navBottom) - navCenter);
-    root.style.setProperty('--nav-lift', Math.round(lift) + 'px');
-    // ceiling hinge is at y = -440, and y = 0 is the middle of the screen
-    monitor.style.setProperty('--pole', Math.max(24, Math.round(cardTop - height / 2 + 440)) + 'px');
-    monitor.style.setProperty('--mon-z', (560 - perspective()) + 'px');
+    root.style.setProperty('--nav-lift', Math.round(Math.max(0, (height - navBottom) - navCenter)) + 'px');
+
+    // --- the arm ---
+    // where the wrist has to be: just behind and above the top edge of the monitor
+    var wristY = (cardTop - height / 2) / scale - ARM.drop;
+    var wristZ = monZ - ARM.reach;
+    var mountX = ARM.mountX, mountZ = wristZ + ARM.mountZ;
+    // turn the arm to point from the mount at the wrist (allowing for the forearm sitting to the side)
+    var across = Math.sqrt(ARM.mountX * ARM.mountX + ARM.mountZ * ARM.mountZ - ARM.side * ARM.side);
+    var turn = Math.atan2(ARM.mountZ, -ARM.mountX) + Math.atan2(ARM.side, across);
+    // then bend the two links to reach it. Shoulder is at (0, 0), wrist at (across, down).
+    var down = wristY - (-450 + ARM.post);
+    var far = Math.min(Math.sqrt(across * across + down * down), ARM.upper + ARM.fore - 1);
+    var inner = Math.acos((ARM.upper * ARM.upper + far * far - ARM.fore * ARM.fore) / (2 * ARM.upper * far));
+    var a1 = Math.max(-0.17, Math.atan2(down, across) - inner);      // elbow stays up by the ceiling
+    var a2 = Math.atan2(down - ARM.upper * Math.sin(a1), across - ARM.upper * Math.cos(a1));
+    var deg = 180 / Math.PI;
+    armEl.style.setProperty('--arm-x', mountX + 'px');
+    armEl.style.setProperty('--arm-z', mountZ.toFixed(1) + 'px');
+    armEl.style.setProperty('--arm-turn', (turn * deg).toFixed(2) + 'deg');
+    armEl.style.setProperty('--a1', (a1 * deg).toFixed(2) + 'deg');
+    armEl.style.setProperty('--a2', (a2 * deg).toFixed(2) + 'deg');
   }
 
   /* About, Skills and Contact panels go right under the wall title. If the screen is too
@@ -359,8 +457,11 @@
     if (!isRoom()) { return; }
     var cam = cameraFor(current.zone, current.project);
     placeCenterPanel(current.zone, cam);
+    // re-aim the arm without animating it, otherwise it waves around while you drag the window edge
+    if (armEl) { armEl.classList.add('no-swing'); }
     placeHome();
     moveCamera(cam, true);
+    if (armEl) { void armEl.offsetWidth; armEl.classList.remove('no-swing'); }
   });
   // the monitor's height changes once the web fonts load, so measure again then
   if (document.fonts && document.fonts.ready) {

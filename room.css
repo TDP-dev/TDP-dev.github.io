@@ -777,67 +777,126 @@ html.room-on .mon-world { left: 0; top: 0; transition: transform 1.3s cubic-bezi
 html.room-on .mon-world.no-glide { transition: none; }
 html.room-on.is-entering .mon-world { transition: transform 1.2s cubic-bezier(0.45, 0, 0.7, 0.5); }
 
-/* The monitor is one flat piece: the arm (padding at the top) and the screen under it.
-   Its top edge is the hinge on the ceiling (y = -440). Folded up it lies flat under the
-   ceiling and is hidden. script.js sets --pole (arm length) and --mon-z (how far away it hangs). */
+/* ----- The folding arm -----
+   A real (well, CSS) 3D arm bolted to one spot on the ceiling:
+     .arm     the ceiling mount, turned so the arm points at the monitor
+     .link-1  upper arm, hinged at the mount
+     .link-2  forearm, hinged at the elbow. It sits one beam-width to the side so the two can fold flat
+     .head    the wrist. It undoes the arm's rotations so the monitor stays square to the room
+   Folded (everywhere except Home): both links lie flat under the ceiling and the monitor rests
+   face up on top of them. At Home the links unfold and the monitor tips down to face you.
+   script.js works out the unfolded angles (--a1, --a2) and where the mount goes. */
+html.room-on .arm,
+html.room-on .link,
+html.room-on .head,
 html.room-on .monitor {
   position: absolute;
   left: 0;
   top: 0;
-  width: min(640px, calc(100vw - 32px));
-  padding-top: var(--pole, 140px);
-  transform-origin: 50% 0;
-  transform: translate3d(-50%, -440px, var(--mon-z, -256px)) rotateX(-86deg);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform;
-  transition: transform 0.7s cubic-bezier(0.5, 0, 0.8, 0.45), opacity 0.3s ease 0.4s;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
 }
-html.room-on[data-zone="home"] .monitor,
-html.room-on:not([data-zone]) .monitor {
-  transform: translate3d(-50%, -440px, var(--mon-z, -256px)) rotateX(0deg);
-  opacity: 1;
-  pointer-events: auto;
-  /* the 1.3 in the curve makes it swing a little past straight down and settle back */
-  transition: transform 1.15s cubic-bezier(0.25, 1.3, 0.4, 1) 0.3s, opacity 0.25s ease 0.3s;
-}
-/* at Home, turn the Projects screens behind the monitor down so they don't compete with it */
-html.room-on[data-zone="home"] .wc-n > .screen,
-html.room-on:not([data-zone]) .wc-n > .screen { opacity: 0.3; }
-/* the arm */
-html.room-on .monitor::before {
-  content: "";
+html.room-on .arm { transform: translate3d(var(--arm-x, 240px), -450px, var(--arm-z, -620px)) rotateY(var(--arm-turn, -122deg)); }
+
+/* folded */
+html.room-on .link-1 { transform: translate3d(0, 60px, 0) rotateZ(0deg); }
+html.room-on .link-2 { transform: translate3d(300px, 0, 30px) rotateZ(180deg); }
+html.room-on .head { transform: translate3d(140px, 0, 0) rotateZ(-180deg) rotateY(calc(var(--arm-turn, -122deg) * -1)) rotateX(90deg); }
+html.room-on .link,
+html.room-on .head { transition: transform 1s cubic-bezier(0.55, 0, 0.3, 1); }
+
+/* unfolded, at Home. All three joints use the same timing so the monitor stays level on the way down.
+   The 1.14 in the curve lets it swing a touch past its spot and settle, like a real arm. */
+html.room-on[data-zone="home"] .link-1,
+html.room-on:not([data-zone]) .link-1 { transform: translate3d(0, 60px, 0) rotateZ(var(--a1, -1deg)); }
+html.room-on[data-zone="home"] .link-2,
+html.room-on:not([data-zone]) .link-2 { transform: translate3d(300px, 0, 30px) rotateZ(calc(var(--a2, 50deg) - var(--a1, -1deg))); }
+html.room-on[data-zone="home"] .head,
+html.room-on:not([data-zone]) .head { transform: translate3d(140px, 0, 0) rotateZ(calc(var(--a2, 50deg) * -1)) rotateY(calc(var(--arm-turn, -122deg) * -1)) rotateX(0deg); }
+html.room-on[data-zone="home"] .link,
+html.room-on[data-zone="home"] .head,
+html.room-on:not([data-zone]) .link,
+html.room-on:not([data-zone]) .head { transition: transform 1.35s cubic-bezier(0.45, 0, 0.2, 1.14) 0.3s; }
+/* script.js adds this for a moment when the window is resized, so the arm doesn't wave around */
+html.room-on .arm.no-swing .link,
+html.room-on .arm.no-swing .head { transition: none; }
+
+/* the 3D pieces script.js builds: beam and box faces, joint caps, the ceiling plate */
+html.room-on .arm-part {
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 0;
-  width: 14px;
-  height: calc(var(--pole, 140px) + 2px);
-  margin-left: -7px;
-  background: linear-gradient(90deg, #06122B 0%, #2A4C8F 30%, #7DA6F0 50%, #2A4C8F 70%, #06122B 100%);
+  border: 1px solid rgba(125, 184, 255, 0.55);
+  background: linear-gradient(180deg, #16305F, #0A1A3A);
+  backface-visibility: hidden;
 }
-/* the bracket where the arm meets the screen */
-html.room-on .monitor::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(var(--pole, 140px) - 16px);
-  width: 96px;
-  height: 12px;
-  margin-left: -48px;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(180deg, #4E78C8, #142B5C);
+html.room-on .arm-part.is-top { background: linear-gradient(90deg, #2B4F94, #1B3670); }
+html.room-on .arm-part.is-bottom { background: #050D20; }
+html.room-on .arm-part.is-side { background: linear-gradient(180deg, #1B3670, #0B1D42); }
+html.room-on .arm-part.is-far { background: #081530; }
+html.room-on .arm-part.cap {
+  border-radius: 50%;
+  border: 2px solid rgba(125, 184, 255, 0.8);
+  background: radial-gradient(circle, #7DB8FF 0 16%, #0B1D42 18% 46%, #1B3670 48%);
+  backface-visibility: visible;
 }
+html.room-on .arm-part.plate {
+  border-radius: 50%;
+  border: 2px solid rgba(125, 184, 255, 0.7);
+  background: radial-gradient(circle, #1B3670 0 30%, #0A1A3A 32% 62%, #16305F 64%);
+  box-shadow: 0 0 40px rgba(47, 107, 255, 0.55);
+  backface-visibility: visible;
+}
+
+/* the monitor: a slab with a front (the screen), a back and four thin edges */
+html.room-on .monitor {
+  left: calc(var(--mon-w, 640px) / -2);
+  top: 30px;
+  width: var(--mon-w, 640px);
+  height: auto;
+  transform: translateZ(34px);
+}
+html.room-on .mon-face {
+  position: relative;
+  transform: translateZ(7px);
+  padding: 9px;
+  border: 1px solid rgba(125, 184, 255, 0.4);
+  border-radius: 26px;
+  background: #02060F;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+html.room-on[data-zone="home"] .mon-face,
+html.room-on:not([data-zone]) .mon-face { pointer-events: auto; }
+html.room-on .arm-part.mon-back {
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #0B1D42, #050D20);
+  box-shadow: 0 0 110px 6px rgba(47, 107, 255, 0.5);
+  transform: rotateY(180deg) translateZ(7px);
+}
+html.room-on .arm-part.mon-edge { border-color: rgba(125, 184, 255, 0.35); background: #0B1D42; backface-visibility: visible; }
+html.room-on .arm-part.mon-edge.edge-t { left: 26px; right: 26px; top: -7px; height: 14px; transform: rotateX(90deg); background: #1B3670; }
+html.room-on .arm-part.mon-edge.edge-b { left: 26px; right: 26px; top: auto; bottom: -7px; height: 14px; transform: rotateX(-90deg); background: #050D20; }
+html.room-on .arm-part.mon-edge.edge-l { left: -7px; top: 26px; bottom: 26px; width: 14px; transform: rotateY(-90deg); }
+html.room-on .arm-part.mon-edge.edge-r { left: auto; right: -7px; top: 26px; bottom: 26px; width: 14px; transform: rotateY(90deg); }
+
+/* at Home, turn the Projects wall behind the monitor down so it doesn't compete with it */
+html.room-on[data-zone="home"] .wc-n > *,
+html.room-on:not([data-zone]) .wc-n > * { opacity: 0.25; }
+
 /* the screen */
 html.room-on .hero-grid {
   position: relative;
   width: auto;
   gap: 18px;
-  padding: 34px 30px 26px;
+  padding: 30px 26px 22px;
   justify-items: center;
   border: 1px solid rgba(125, 184, 255, 0.5);
-  border-radius: 22px;
+  border-radius: 18px;
   background: radial-gradient(120% 90% at 50% 0%, #0C2558 0%, #071634 46%, #040C20 100%);
-  box-shadow: 0 0 0 8px #02060F, 0 0 0 9px rgba(125, 184, 255, 0.3), 0 44px 120px -30px rgba(47, 107, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 html.room-on .hero-copy { display: contents; }
 html.room-on .hero h1 { font-size: clamp(3rem, 7vw, 5.2rem); }
@@ -900,9 +959,15 @@ html.room-on .contact-links { justify-content: center; }
 @media (max-height: 760px) and (min-width: 900px) {
   html.room-on { --nav-space: 218px; }
   html.room-on .site-nav { bottom: 110px; transform: scale(0.86); }
+  html.room-on .hero-grid { padding: 22px 26px 20px; gap: 13px; }
+  html.room-on .hero h1 { font-size: clamp(3rem, 5.4vw, 4.2rem); }
   html.room-on .section > .wrap { padding: 20px 26px 22px; }
   html.room-on .skill-row { padding-block: 7px; }
   html.room-on .fact-list > div { padding: 7px 0; }
+}
+/* really short screens: drop the hint line too */
+@media (max-height: 680px) and (min-width: 900px) {
+  html.room-on .room-hint { display: none; }
 }
 
 @media (max-width: 899px) {
@@ -927,7 +992,10 @@ html.room-on .contact-links { justify-content: center; }
   html.room-on .about-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   html.room-on .back-btn { top: 58px; left: 12px; padding: 9px 16px 9px 13px; font-size: 0.9rem; }
   html.room-on .head-row { padding: 12px 14px; }
-  html.room-on .hero-grid { padding: 22px 18px 18px; gap: 14px; }
+  html.room-on .hero-grid { padding: 18px 14px 14px; gap: 12px; border-radius: 16px; }
+  html.room-on .mon-face { padding: 6px; border-radius: 22px; }
+  html.room-on .arm-part.mon-back { border-radius: 22px; }
+  html.room-on .link-text { padding: 9px 14px 10px; }
   html.room-on .hero h1 { font-size: 3rem; }
   html.room-on .hero-lead { font-size: 1.02rem; }
   html.room-on .find-me { grid-template-columns: minmax(0, 1fr); gap: 8px; }

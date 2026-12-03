@@ -185,10 +185,15 @@ h2:focus, h3:focus { outline: none; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* the monitor wrappers around the Home card only matter in the 3D room */
+/* the monitor and arm wrappers around the Home card only matter in the 3D room */
 html:not(.room-on) .mon-tilt,
 html:not(.room-on) .mon-world,
-html:not(.room-on) .monitor { display: contents; }
+html:not(.room-on) .arm,
+html:not(.room-on) .link,
+html:not(.room-on) .head,
+html:not(.room-on) .monitor,
+html:not(.room-on) .mon-face { display: contents; }
+html:not(.room-on) .arm-part { display: none; }
 
 /* "View the project" button with the GitHub link next to it */
 .project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
