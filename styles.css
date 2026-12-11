@@ -304,8 +304,9 @@ html.is-arriving .warp { opacity: 1; transition: none; }
 }
 
 .cover { display: block; overflow: hidden; background: var(--navy); }
-.cover svg { display: block; width: 100%; height: 130px; transition: transform 0.5s ease; }
-.cover-wide svg { height: 170px; }
+/* The box takes the picture's own shape (height: auto), so the whole drawing shows at any
+   card width. With a fixed height the sides got cut off whenever the card was narrow. */
+.cover svg { display: block; width: 100%; height: auto; transition: transform 0.5s ease; }
 .link-card:hover .cover svg, .project:hover .cover svg { transform: scale(1.05); }
 
 .link-text { display: grid; gap: 4px; padding: 16px 18px 18px; }
@@ -497,6 +498,7 @@ html.is-arriving .warp { opacity: 1; transition: none; }
 .board th { font-weight: 600; color: var(--muted); font-size: var(--step--1); background: var(--surface); }
 .board td:nth-child(n+2):nth-child(-n+4), .board th:nth-child(n+2):nth-child(-n+4) { text-align: center; font-variant-numeric: tabular-nums; }
 .board tbody tr:last-child td { border-bottom: 0; }
+.th-short { display: none; }
 .board tr.is-new { animation: rowIn 0.9s ease; }
 .board .flag { display: block; font-size: 0.78rem; color: var(--t-crit); font-weight: 600; }
 
@@ -624,8 +626,8 @@ html:not(.room-on) .find-me .link-card:nth-child(2) { animation-delay: 0.32s; }
   html:not(.room-on) .project-row { grid-column: 1 / -1; }
   /* full-width card, picture on the left */
   html:not(.room-on) .project-row {
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-    column-gap: 32px;
+    grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
+    column-gap: 28px;
     padding-top: clamp(20px, 3vw, 30px);
   }
   html:not(.room-on) .project-row > * { grid-column: 2; }
@@ -637,10 +639,28 @@ html:not(.room-on) .find-me .link-card:nth-child(2) { animation-delay: 0.32s; }
   html:not(.room-on) .find-me { grid-template-columns: minmax(0, 1fr); }
   html:not(.room-on) .about-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; }
   html:not(.room-on) .project-wide { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; }
+  html:not(.room-on) .project-row { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); column-gap: 36px; }
+}
+
+@media (max-width: 719px) {
+  /* the links don't all fit on a phone, so the row scrolls sideways. The fade on the right
+     shows there are more, instead of a link that just looks chopped off. */
+  html:not(.room-on) .site-nav {
+    padding-right: 26px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent);
+  }
 }
 
 @media (max-width: 520px) {
   .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* phones: squeeze the results table so the Tier column (the answer) shows without scrolling sideways */
+  .board { min-width: 0; font-size: 0.82rem; }
+  .board th, .board td { padding: 8px 5px; }
+  .board th { font-size: 0.74rem; }
+  .board .tier { padding: 2px 8px; font-size: 0.76rem; }
+  .th-long { display: none; }
+  .th-short { display: inline; }
   .view-toggle { padding: 7px 11px; }
 }
 

@@ -78,6 +78,9 @@ html.room-on.is-entering main {
 .wall-w { transform: rotateY(90deg) translateZ(-1000px) scale(4); cursor: default; }
 .wall-e { cursor: default; }
 
+/* invisible click areas just in front of each wall, built in script.js (it explains why) */
+.wall-hit { position: absolute; left: 0; top: 0; width: 125px; height: 900px; cursor: pointer; }
+
 .wall-zone { position: absolute; top: 0; width: 50%; height: 100%; cursor: pointer; }
 .wall-zone-a { left: 0; }
 .wall-zone-b { left: 50%; }
