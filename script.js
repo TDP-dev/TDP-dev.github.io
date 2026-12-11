@@ -626,14 +626,18 @@
     // part of it behind you. The wall beside you always does that, so clicking it did nothing.
     // With narrow pieces, the only one that still runs past the camera is right next to you,
     // out of view. Every piece you can see is in front of you and clicks fine.
+    // They go into the page right after the walls, before the screens and titles. Anything later
+    // in the page wins a click when two things overlap, and the screens have to win.
     var wallGoes = { n: ['projects', 'projects'], e: ['side', 'experience'], s: ['contact', 'contact'], w: ['about', 'skills'] };
     var wallTurn = { n: 0, e: -90, s: 180, w: 90 };
+    var walls = $all('.wall', world);
+    var afterWalls = walls.length ? walls[walls.length - 1].nextSibling : null;
     Object.keys(wallGoes).forEach(function (side) {
       for (var x = -1000; x < 1000; x += 125) {
         var hit = piece('wall-hit');
         hit.setAttribute('data-go', wallGoes[side][x < 0 ? 0 : 1]);
         hit.style.transform = 'rotateY(' + wallTurn[side] + 'deg) translate3d(' + x + 'px, -450px, -999px)';
-        world.appendChild(hit);
+        world.insertBefore(hit, afterWalls);
       }
     });
 
